@@ -1,0 +1,1 @@
+{"outputDirectory":"public","headers":[{"source":"/(.*)","headers":[{"key":"Cache-Control","value":"private, no-store"}]}]}

@@ -1,0 +1,471 @@
+<!doctype html><html lang=en><base href="./public/"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>FireLensAI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#142e2c;font:14px Arial,sans-serif}header,.row,nav,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#102f2b;color:white;padding:17px 4%;gap:30px}header strong{font-size:23px;letter-spacing:-1px}header i{color:#98e3af;font-style:italic}nav{margin-right:auto}button,select,a,input{font:inherit;cursor:pointer}button,a,select,input{border:1px solid #d7dfda;padding:9px 13px;border-radius:8px;color:inherit;background:white;text-decoration:none}nav button,header a{background:transparent;border:0;color:#b9d1c8}nav button.on{background:#295049;color:white}button:hover,a:hover{box-shadow:inset 0 0 0 1px #659c8d}.on,.primary{background:#126451;color:white;border-color:transparent}main{max-width:1460px;margin:auto;padding:26px 4%}.row{justify-content:space-between}h1{margin:6px 0;font-size:30px;letter-spacing:-1px}h2{font-size:18px;margin:0}small,.tag{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#52716a;font-weight:bold}.tag{color:#b4e8c7}p{line-height:1.55;color:#566b65;margin:7px 0}.stats,.grid{display:grid;gap:16px;margin-top:18px;grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:1.12fr 1fr;align-items:start}article{background:white;border:1px solid #dde3dd;border-radius:15px;padding:19px;min-width:0;box-shadow:0 3px 8px #263b3004}.stats b{display:block;font-size:27px;margin:9px 0 3px;letter-spacing:-.9px}.stats article{padding:15px 19px}.tabs{gap:5px;margin:14px 0}.tabs button{padding:7px 10px;font-size:13px}.map{width:100%;max-width:570px;aspect-ratio:1;position:relative;overflow:hidden;background:#182422;border-radius:10px;margin:auto}.map img,.map input,.map canvas{position:absolute;width:100%;height:100%;inset:0;margin:0}.map input{opacity:0;cursor:ew-resize}.map label{position:absolute;top:13px;background:#10201dd9;color:white;padding:7px 10px;border-radius:5px;font-size:12px;pointer-events:none}#bar{position:absolute;top:0;bottom:0;width:2px;background:white;pointer-events:none}#bar:after{content:'◀ ▶';white-space:nowrap;position:absolute;top:49%;left:-17px;background:white;padding:9px 7px;border-radius:30px;font-size:12px}canvas{cursor:crosshair;image-rendering:pixelated}.legend{height:7px;border-radius:4px;flex:1}.note{border-radius:9px;background:#eef5ef;padding:12px;margin-top:12px;font-size:13px;line-height:1.6}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:right;padding:11px 6px;white-space:nowrap;border-bottom:1px solid #e9ede9;font-variant-numeric:tabular-nums}th{color:#60756d;font-size:12px}td:first-child,th:first-child{text-align:left}tr:hover{background:#f5f9f5}svg{width:100%;display:block}footer{margin-top:24px;font-size:12px;color:#59716b}.accent{color:#b84c25}.good{color:#09745a}hr{border:0;border-top:1px solid #e2eae5;margin:18px 0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{gap:10px}nav{order:3;gap:0}nav button{padding:8px}.tag{display:none}article{padding:13px}.stats article{padding:12px}.stats b{font-size:23px}select{max-width:100%}}
+@media print{header,button,select,input,footer,.tabs{display:none}main{padding:0}.grid{grid-template-columns:1fr 1fr;gap:8px}.stats{grid-template-columns:repeat(4,1fr)}article{padding:8px;break-inside:avoid}body{font-size:11px}*{print-color-adjust:exact}td,th{padding:5px 2px;font-size:10px}}
+.night{background:#091916;color:#ecf3ed}.night article,.night input,.night select,.night button:not(.on){background:#142c28;color:#ebf3f0;border-color:#335149}.night p,.night small,.night th,.night footer{color:#afc4bb}.night .note,.night tr:hover{background:#234039}.night .good{color:#60dbb2}.night .accent{color:#ffaa79}.night svg text{fill:#bcd3cc}.night td{border-color:#39544a}.map input{appearance:none;padding:0}.map input::-webkit-slider-thumb{appearance:none;width:2px;height:100%}.map input::-webkit-slider-runnable-track{height:100%}input[type=number]{width:100%;margin:5px 0 12px}.grid>article{overflow:hidden}a{display:inline-block}.night a{background:#234039}header{gap:14px}header button{font-size:13px}@media(max-width:600px){h1{font-size:23px}.stats{gap:8px}.row{gap:6px}.map label{font-size:10px;padding:5px}nav{gap:2px}.stats small{font-size:10px}.stats article{font-size:12px}}
+nav{gap:2px}nav button{padding:9px}summary{cursor:pointer}iframe{border:0} @media print{details{display:none}.night{background:white;color:black}article{break-inside:avoid}} </style><link rel=stylesheet href="leaflet.css"><link rel=stylesheet href="review.css"><link rel=stylesheet href="studio.css"><meta name="theme-color" content="#07131f"><link rel="icon" type="image/svg+xml" href="firelens.svg"><link rel="apple-touch-icon" href="icon192.png"><link rel="manifest" href="manifest.webmanifest"><body class="night">
+<script>
+function applyTheme10(dark){
+ document.body.classList.toggle('night',dark)
+ document.querySelector('meta[name="theme-color"]').content=dark?'#050B14':'#EEF3F1'
+ const button=document.getElementById('theme10')
+ if(button){button.title=dark?'Switch to light theme':'Switch to dark theme';button.setAttribute('aria-label',button.title)}
+}
+function toggleTheme10(){
+ commitTheme18(!document.body.classList.contains('night'))
+}
+function commitTheme18(dark){
+ applyTheme10(dark)
+ try{localStorage.setItem('firelens-theme',dark?'dark':'light')}catch{}
+ if(typeof chart3!=='undefined'&&chart3&&!chart3.isDisposed()){
+  const color=getComputedStyle(document.body).getPropertyValue('--muted')
+  chart3.setOption({textStyle:{color},legend:{textStyle:{color}},xAxis:{axisLabel:{color}},yAxis:{axisLabel:{color}}})
+ }
+}
+try{applyTheme10(localStorage.getItem('firelens-theme')!=='light')}catch{applyTheme10(true)}
+</script>
+<style>
+#launch38{position:fixed;inset:0;z-index:2147483600;display:grid;place-content:center;text-align:center;color:#102f3b;background:radial-gradient(ellipse at 50% 39%,#c8f8e7,transparent 51%),#f4f9fa;transition:opacity .45s ease,visibility .45s;font-family:system-ui,sans-serif;--mint:#00755e}
+.night #launch38{color:#f3fbff;background:radial-gradient(ellipse at 50% 40%,#113e46,transparent 53%),#040f1e;--mint:#83f5cf}
+#launch38:before{content:"";position:absolute;inset:0;background:radial-gradient(currentColor .7px,transparent 1px) 50% 50%/32px 32px;opacity:.14;mask-image:radial-gradient(ellipse,black,transparent 72%);pointer-events:none}
+#launch38.done{opacity:0;visibility:hidden;pointer-events:none}
+#launch38 .orb{width:min(58vw,30vh,228px);aspect-ratio:1;margin:auto;position:relative;display:grid;place-items:center}
+#launch38 .orb img{width:38%;height:auto;filter:drop-shadow(0 9px 21px #009e8a55);animation:breathe38 3s ease-in-out infinite}
+#launch38 .orb i{position:absolute;inset:13%;border:1px solid color-mix(in srgb,var(--mint) 32%,transparent);border-radius:50%;animation:orbit38 7s linear infinite}
+#launch38 .orb i:nth-child(2){inset:1%;animation-duration:13s;animation-direction:reverse;transform:rotate(145deg)}
+#launch38 .orb i:nth-child(3){inset:22%;animation-duration:4s}
+#launch38 .orb i:after{content:'';position:absolute;top:49%;left:-4px;width:7px;height:7px;background:var(--mint);border-radius:100%;box-shadow:0 0 12px var(--mint)}
+#launch38 .orb i:nth-child(2):after{background:#ff995e;box-shadow:0 0 14px #ff995e;top:10%;left:16%}
+@keyframes orbit38{to{rotate:360deg}}@keyframes breathe38{50%{transform:translateY(-4px) scale(1.045)}}
+#launch38 strong{display:block;font-size:clamp(29px,5vw,41px);letter-spacing:-1.8px;margin:14px 0 4px}
+#launch38 em{color:var(--mint);font-weight:500}
+#launch38 span{font-size:13px;opacity:.8}
+#launch38 progress{display:block;width:min(74vw,278px);margin:25px auto 15px;appearance:none;height:4px;border:0;border-radius:6px;background:#899cab33;overflow:hidden;accent-color:var(--mint)}
+#launch38 progress::-webkit-progress-bar{background:transparent}#launch38 progress::-webkit-progress-value{background:var(--mint);transition:width .32s}
+#launch38 progress::-moz-progress-bar{background:var(--mint)}
+#launch38 button{margin:14px auto}
+body:has(#launch38:not(.done)){overflow:hidden}
+@media(prefers-reduced-motion:reduce){#launch38,#launch38 *{animation:none!important;transition:none!important}}
+</style>
+<div id="launch38"><div class="orb" aria-hidden="true"><i></i><i></i><i></i><img src="firelens.svg" alt=""></div><strong>FireLens<em>AI</em></strong><span>Wildfire impact &amp; vegetation recovery</span><progress id="meter38" max="100" value="2" aria-label="Startup progress"></progress><span id="stage38" role="status">Preparing the map…</span><button hidden onclick="location.reload()">Reload</button></div>
+<script>
+const launch38=document.getElementById('launch38'), start38=performance.now()
+let loaded38=0
+function step38(val,msg){
+ const m=document.getElementById('meter38');if(!m||val<m.value)return
+ m.value=val;if(msg)document.getElementById('stage38').textContent=msg
+}
+function asset38(e){if(e.target.tagName==='SCRIPT'&&e.target.src)step38(Math.min(58,3+ ++loaded38*1.25),loaded38===14?'Connecting study locations…':null)}
+window.addEventListener('load',asset38,true)
+const slow38=setTimeout(()=>{document.getElementById('stage38').textContent='Taking longer than usual. Check your connection.';launch38.querySelector('button').hidden=false},17000)
+function ready38(ok){
+ clearTimeout(slow38);window.removeEventListener('load',asset38,true)
+ if(ok)step38(100,'Ready to explore')
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+ setTimeout(()=>{launch38.classList.add('done');setTimeout(()=>launch38.remove(),480)},reduce||!ok?0:120)
+}
+</script>
+<style>#visual38{--a:#007660;--b:#ab510b;--soft:#547077;--grid:#9eb9b840;--paper:#ffffffed;--stroke:#bcd3d6aa;color:#112e36;display:block;font-family:system-ui,sans-serif}
+.night #visual38{--a:#7aedca;--b:#ffb269;--soft:#adc2d2;--paper:#102134ed;--stroke:#a4cfe22e;color:#f0f8ff}
+#visual38 *{box-sizing:border-box}
+#visual38 .head38,#visual38 .keys38{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#visual38 .head38{margin:12px 0 22px}
+#visual38 .tag38{font-size:11px;color:var(--a);font-weight:750;letter-spacing:1.5px;text-transform:uppercase}
+#visual38 h1,#visual38 h2{color:inherit;line-height:1.2;margin:6px 0;letter-spacing:-.035em}
+#visual38 h1{font-size:clamp(24px,3vw,36px)}#visual38 h2{font-size:20px}
+#visual38 p,#visual38 figcaption{color:var(--soft);line-height:1.55;font-size:14px;margin:6px 0 12px}
+#visual38 .cards38{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(255px,1fr);gap:16px}
+#visual38 .tile38{min-width:0;border:1px solid var(--stroke);border-radius:22px;padding:clamp(16px,2vw,26px);background:var(--paper);box-shadow:0 8px 30px #0018280b;animation:rise38 .48s ease-out both}
+#visual38 .tile38:first-child{background:linear-gradient(145deg,#28cfa014,transparent 50%),var(--paper)}
+#visual38 .keys38{justify-content:flex-start;color:var(--soft);font-size:12px;margin:12px 0}
+#visual38 .keys38 span:before{content:'';display:inline-block;width:20px;border-top:3px solid var(--a);margin-right:6px;vertical-align:middle}
+#visual38 .keys38 span+span:before{border-color:var(--b);border-top-style:dashed}
+#visual38 svg{width:100%;height:auto;display:block;overflow:visible;max-height:340px;background:none}
+#visual38 svg text{fill:var(--soft);font:13px system-ui,sans-serif}
+#visual38 .stroke38{stroke-dasharray:1;animation:draw38 1s ease both}
+#visual38 .chart38{margin-top:14px}
+#visual38 .row38{margin:18px 0;font-size:13px;font-weight:600}
+#visual38 .bar38{background:var(--grid);height:12px;overflow:hidden;border-radius:999px;margin:7px 0}
+#visual38 .bar38 i{height:100%;display:block;background:linear-gradient(90deg,#16967e,var(--a));border-radius:inherit;transform-origin:left;animation:grow38 .8s ease both}
+#visual38 .row38 b{float:right;color:var(--a)}
+#visual38 .photos38{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#visual38 figure{margin:0}#visual38 figure img{width:100%;aspect-ratio:1.6;object-fit:contain;border-radius:12px;background:#091b25;transition:transform .3s}
+#visual38 figure img:hover{transform:translateY(-3px)}
+#visual38 button{cursor:pointer;transition:transform .2s,box-shadow .2s;border-radius:12px}
+#visual38 button:hover{transform:translateY(-2px);box-shadow:0 7px 20px #0b8e7825}
+#visual38 .actions38{display:flex;flex-wrap:wrap;gap:8px}
+#visual38 .actions38 button:first-child{color:#072923;background:#84efd0;border:1px solid #4dcba8;font-weight:700}
+#visual38 .point38:focus,#visual38 .point38:hover{stroke:currentColor;stroke-width:3;outline:none}
+#visual38 output{display:block;font-size:13px;color:var(--soft);min-height:21px}
+#visual38 .photo38{margin:16px 0}
+#details38{margin:16px 0;max-width:100%;overflow-wrap:anywhere}
+#details38>summary{font-size:15px;font-weight:650;cursor:pointer;padding:16px}
+@keyframes rise38{from{opacity:0;transform:translateY(8px)}}@keyframes draw38{from{stroke-dashoffset:1}}@keyframes grow38{from{transform:scaleX(0)}}
+@media(max-width:970px){#visual38 .cards38{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#visual38 .photos38{gap:6px}#visual38 figure img{aspect-ratio:1}#visual38 figcaption{font-size:11px}#visual38 svg text{font-size:17px}#visual38 .tile38{padding:14px}#visual38 .actions38 button{font-size:13px;padding:10px}}
+@media(prefers-reduced-motion:reduce),print{#visual38 *{transition:none!important;animation:none!important}}
+@media print{body #visual38,body.night #visual38{--a:#006956;--b:#a54808;--soft:#364858;--paper:white;--stroke:#ddd;color:#132a39;print-color-adjust:exact}#visual38 .actions38,#details38:not([open]),#visual38 output{display:none!important}#visual38 .tile38{break-inside:avoid;padding:12px}#visual38 .cards38{grid-template-columns:1.6fr 1fr}#visual38 figure img{height:135px}#visual38 .row38{margin:10px 0}}
+</style><style>#planet7 #stars39{position:absolute;top:0;left:0;pointer-events:none;width:100%;height:100%;max-width:none;max-height:none}
+
+#planet7 #space7{z-index:0}
+body #planet7 .glass7{z-index:3}
+body #planet7 #tip8{z-index:5}
+body #planet7:before,body #planet7:after{display:none}
+body.night #planet7{background:radial-gradient(ellipse at 55% 50%,#112542 0%,#061324 52%,#020712 100%)}
+body.night #planet7 .glass7{background:linear-gradient(132deg,#182f47b8,#081624bc)!important;border-color:#c9eaff30!important;box-shadow:0 14px 44px #0003,inset 0 1px #ffffff0a!important}
+body #planet7 .search7 h1{letter-spacing:-.04em}
+body #planet7 .search7 small{font:600 10px system-ui;letter-spacing:1.8px;text-transform:uppercase}
+body #planet7 .buttons7{border-radius:24px;gap:5px;padding:6px}
+body #planet7 .buttons7 button{border-radius:50%;transition:background .2s,transform .2s}
+body #planet7 .buttons7 button:hover{transform:scale(1.07);background:#78efcf36}
+body #planet7 button:focus-visible,body #planet7 select:focus-visible{outline:2px solid #67dcc6;outline-offset:2px}
+@media(min-width:741px){body #planet7 .search7,body #planet7 #info7{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){body #planet7 .buttons7 button{transition:none}}
+</style><style>
+body #auth5{width:min(390px,92vw);padding:28px;background-image:radial-gradient(ellipse at 0 0,#2dd8ac1a,transparent 65%)}
+#auth5 .identity41{display:flex;align-items:center;gap:12px;margin-bottom:23px;font:700 24px system-ui;letter-spacing:-1px}
+#auth5 .identity41 i{color:#04765d;font-weight:500}
+.night #auth5 .identity41 i{color:#89f6cf}
+#auth5 .identity41 img{box-shadow:0 5px 18px #00947933;border-radius:14px}
+#auth5 h2{margin:0 0 8px;font:650 21px system-ui;letter-spacing:-.5px}
+#auth5 #notice5{line-height:1.6;font-size:15px;margin:0}
+#auth5 #google5:empty{margin:16px 0 0}
+#auth5 #google5>button,#auth5>button{width:100%;min-height:44px;border-radius:12px}
+#auth5 #google5>button.primary{background:#092333;color:white;border:1px solid #77919f}
+#auth5 #google5>button.primary:hover{background:#12455b}
+#auth5::backdrop{background:#020a19a3;backdrop-filter:blur(9px)}
+</style><div class=sky10 aria-hidden=true></div>
+<header><strong role="button" tabindex="0" aria-label="FireLens AI overview" onclick="navigate(14)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><img class=brand10 src="firelens.svg" alt=""> FireLens<i>AI</i></strong><select id=jump3 aria-label="Go to view" onchange="navigate(+this.value)"></select><nav id="nav"></nav><button id=fold8 aria-label="Toggle sidebar" onclick="document.body.classList.toggle('fold8')">☰</button></header><main><div class="crumb row"><span id=where3 hidden></span><div id=local8></div><button onclick="search8()" title="Search locations and tools (Ctrl + K)">Search</button><div class=tabs><button onclick="help8()" title="Quick start and settings">Help</button><button id="account5" onclick="login5()">Guest mode</button><button id=theme10 aria-label="Switch to light theme" onclick="toggleTheme10()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="sun21"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></g><path class="moon21" fill="currentColor" d="M20.7 14.4A9 9 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1Z"/></svg></button><button onclick="present8()">⛶ Present</button></div></div><dialog id=pop8></dialog><div id=tour8 hidden></div><div id=printLabel>FireLens AI　 /　 Wildfire impact assessment　 ·　 SRMIST</div><dialog id="auth5" aria-labelledby="heading5" aria-describedby="notice5"><div class="identity41"><img src="firelens.svg" width="52" height="52" alt=""><span>FireLens<i>AI</i></span></div><h2 id=heading5>Explore as a guest</h2><p id="notice5" role="status"></p><div id="google5"></div><button onclick="this.closest('dialog').close()">Close</button></dialog><section id="pick5" aria-label="Choose study location" hidden></section><div id="app"><div class=loading8><img width=64 height=64 src="firelens.svg" alt=""><br><b>FireLens AI</b><p>Loading study sites and models…</p><i></i></div></div><footer>FireLens AI &nbsp; / &nbsp; SRM Institute of Science and Technology &nbsp; · &nbsp; Modified Copernicus Sentinel data 2017–2026 · NASA FIRMS &nbsp; / &nbsp; Research use only<br>Region boundaries from Natural Earth · Nearby places from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Straight-line distances use the closest listed town or settlement in the country.</footer></main>
+<script>applyTheme10(document.body.classList.contains('night'))</script><script src="context.js"></script><script src="sites.js"></script><script src="leaflet.js"></script><script src="land.js"></script><script src="geotiff.js"></script><script src="time.js"></script><script src="soil.js"></script><script src="unet.js"></script><script src="india.js"></script><script src="advanced.js"></script><script src="charts.js"></script><script src="indices.js"></script><script src="registry.js"></script><script src="weather.js"></script><script src="recovery.js"></script><script src="paired.js"></script><script src="fusion.js"></script><script src="ridge.js"></script><script src="boost.js"></script><script src="cross.js"></script><script src="studio.js"></script><script src="places.js"></script><script src="easy.js"></script><script src="location.js?v=217"></script><script src="orbit.js"></script><script src="earthAssets.js"></script><script src="atlas17_0.js"></script><script src="atlas17_1.js"></script><script src="atlas17_2.js"></script><script src="atlas17_3.js"></script><script src="geography17.js"></script><script src="earthMap.js?v=216"></script><script src="shell.js"></script><script src="extension9.js"></script><script src="review9.js"></script><script src="pilot11.js"></script><script src="audit11.js"></script><script src="checks12.js"></script><script src="explain12.js"></script><script src="home16.js"></script><script src="regrowth.js"></script><script src="guide13.js"></script><script src="lab11.js"></script><script>function visualReport38(){
+ const root=el('app'),rows38=s.rows.filter(r=>[7,8,9].every(j=>Number.isFinite(r[j])))
+ const detail=document.createElement('details')
+ detail.id='details38'
+ detail.innerHTML='<summary>View data tables, site conditions and research notes</summary>'
+ while(root.firstChild)detail.append(root.firstChild)
+ root.append(detail)
+ if(!rows38.length){detail.open=true;return}
+ const avg=j=>mean(rows38.map(r=>r[j])),values=[1,2,7,8,9].map(avg),fc=[null,null,...[0,1,2].map(j=>mean(rows38.map(r=>predict(r,j,4))))]
+ const labels=['Before','After','Year 1','Year 2','Year 3']
+ const lo=Math.min(0,...values,...fc.slice(2)),hi=Math.max(.8,...values,...fc.slice(2)),x=i=>49+106*i,y=v=>207-180*(v-lo)/(hi-lo)
+ const points=(a,color)=>a.map((v,i)=>v==null?'':'<circle class="point38" tabindex="0" role="img" aria-label="'+labels[i]+(a===values?' measured ':' forecast ')+F(v)+'" data-pos="'+i+'" cx="'+x(i)+'" cy="'+y(v)+'" r="6" fill="'+color+'" stroke="var(--paper)" stroke-width="2"/>').join('')
+ const coords=a=>a.map((v,i)=>v==null?'':x(i)+','+y(v)).join(' ').trim()
+ const plot='<svg viewBox="0 0 510 250" aria-label="Measured and forecast vegetation greenness over time"><defs><linearGradient id="shade38" x2="0" y2="1"><stop stop-color="var(--a)" stop-opacity=".25"/><stop offset="1" stop-color="var(--a)" stop-opacity=".01"/></linearGradient></defs>'+
+ labels.map((l,i)=>'<path d="M49 '+(27+45*i)+'H473" stroke="var(--grid)"/><text x="37" y="'+(32+45*i)+'" text-anchor="end">'+F(hi-i*(hi-lo)/4,2)+'</text><text x="'+x(i)+'" y="235" text-anchor="middle">'+l+'</text>').join('')+
+ '<polygon fill="url(#shade38)" points="49,207 '+coords(values)+' 473,207"/><polyline fill="none" points="'+coords(values)+'" class="stroke38" pathLength="1" stroke="var(--a)" stroke-width="4" stroke-linejoin="round"/><polyline points="'+coords(fc)+'" fill="none" stroke="var(--b)" stroke-width="3" stroke-dasharray="7 6"/>'+points(values,'var(--a)')+points(fc,'var(--b)')+'</svg>'
+ const rising=values[4]>values[1],back=values[4]>=values[0],headline=back?'By year three, greenness was at or above its earlier level.':rising?'Greenness increased after the fire but remained below its earlier level.':'Year-three greenness was no higher than just after the fire.'
+ const flagged=exposed15(s).filter(r=>[7,8,9].every(j=>Number.isFinite(r[j])))
+ const groups=[0,0,0]
+ for(const r of flagged){const q=(r[9]-r[2])/(r[1]-r[2]);groups[q<.6?0:q<1?1:2]++}
+ const bars=groups.map((v,i)=>{const pct=100*v/flagged.length;return '<div class="row38"><b>'+Math.round(pct)+'%</b>'+['Less than 60% back','60% to under 100%','At or above the earlier level'][i]+'<div class="bar38"><i style="width:'+pct+'%;'+(i===0?'background:var(--b)':i===1?'background:#719bda':'')+'"></i></div></div>'}).join('')
+ const panel=document.createElement('div');panel.id='visual38'
+ panel.innerHTML=`<div class="head38"><div><div class="tag38">Recovery report · Sentinel-2</div><h1>${title(s)}</h1></div><div class="actions38"><button onclick="Lens.open(4)">Save PDF ↓</button><button onclick="share9(this)">Copy link</button><button onclick="go(sites.indexOf(s))">Explore site →</button></div></div>
+ <div class="cards38"><section class="tile38"><h2>How green is the land?</h2><p>${headline}</p><div class="keys38"><span>Satellite readings</span><span>AI forecast</span></div><div class="chart38">${plot}</div><output id="value38" aria-live="polite"></output><p>Higher means greener. The chart follows the same ${rows38.length} squares across all dates.</p></section>
+ <section class="tile38"><div class="tag38">Year three</div><h2>How much came back?</h2>${flagged.length?'<p>Share of '+flagged.length+' squares with signs of exposed soil, grouped by how much lost greenness returned.</p>'+bars+'<p>Greener land can still have different plants or damaged soil.</p>':'<p>No squares met the exposed-ground criteria with three complete years of readings. There is no percentage to report.</p>'}<div class="actions38"><button onclick="navigate(16)">View recovery map →</button></div></section></div>
+ <section class="tile38 photo38"><h2>Satellite comparison</h2><p>Look for changes in the same part of each image.</p><div class="photos38"></div></section>`
+ const dest=panel.querySelector('.photos38')
+ for(const [i,key] of ['0RGB','1RGB','change'].entries()){
+  const img=detail.querySelector('[data-evidence="'+key+'"]')
+  if(!img)continue
+  const fig=document.createElement('figure'),cap=document.createElement('figcaption')
+  cap.textContent=i===2?'Burn signal change':labels[i]+' · '+s.obs[i][0]
+  img.alt=cap.textContent;fig.append(img,cap);dest.append(fig)
+ }
+ detail.querySelector('article:has(.pair3) .pair3')?.remove()
+ root.prepend(panel)
+ const show=i=>{panel.querySelector('output').textContent=labels[i]+'   ·   Measured '+F(values[i])+(fc[i]==null?'':'   /   Forecast '+F(fc[i]))}
+ show(4)
+ for(const dot of panel.querySelectorAll('[data-pos]'))for(const evt of ['focus','pointerenter','click'])dot.addEventListener(evt,()=>show(+dot.dataset.pos))
+}
+</script>
+<style id="lensStyle">
+#lens,#lensPrint,.lensBar{--ink:#142e3b;--muted:#46636c;--leaf:#007864;--sun:#b95421;--edge:#c8dcdb;--paper:white;--base:#eff6f5;font:15px/1.5 system-ui;color:var(--ink)}
+.night #lens,.night .lensBar{--ink:#edf9ff;--muted:#b1c6d0;--leaf:#66eac8;--sun:#ffab6a;--edge:#2f4956;--paper:#102634;--base:#091922}
+#lens{width:min(1010px,96vw);max-width:96vw;max-height:92dvh;padding:0;border:1px solid var(--edge);border-radius:22px;background:var(--base);margin:auto;overscroll-behavior:contain;box-shadow:0 24px 90px #00152a55}
+#lens::backdrop{background:#03121ad1;backdrop-filter:blur(6px)}
+.lensBody{padding:clamp(12px,3vw,28px);overflow-wrap:anywhere}
+#lens :is(h2,h3,p,small,summary),#lensPrint :is(h2,h3,p,small){color:inherit;margin:6px 0 12px;line-height:1.4}
+#lens h2,#lensPrint h2{font-size:24px;letter-spacing:-.6px}
+#lens h3,#lensPrint h3{font-size:17px}
+#lens p,#lensPrint p{color:var(--muted)}
+#lens small,#lensPrint small{font-size:12px;color:var(--leaf);font-weight:700}
+#lens a,#lensPrint a{color:var(--leaf)}
+.lensTop,.lensNav,.lensBar,#lensAsk,.scoreBox,.lensSoil{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.lensTop,.lensBar{justify-content:space-between}
+.lensBar{justify-content:flex-start;background:var(--paper);border:1px solid var(--edge);padding:10px 14px;border-radius:16px}
+.lensBar strong{margin-right:auto}
+#lens :is(select,button,input),.lensBar button{font:600 14px system-ui;background:var(--paper);color:var(--ink);max-width:100%;padding:10px 13px;border:1px solid var(--edge);border-radius:12px;height:auto;cursor:pointer}
+#lens button:hover,.lensBar button:hover{border-color:var(--leaf)}
+#lens button.mint,.lensBar button.mint{background:var(--leaf);color:var(--paper)}
+#lens .controls select:first-child,#lensAsk input{flex:1;min-width:min(225px,100%)}
+.lensGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lensCard{padding:18px;border-radius:17px;background:var(--paper);border:1px solid var(--edge)}
+.lensCard svg{display:block;max-width:100%;height:auto}
+.scoreBox,.lensSoil{flex-wrap:nowrap;gap:16px}
+.scoreBox svg{width:30%;flex-shrink:0}
+.lensSoil svg{width:42%;flex-shrink:0}
+.trendLens{width:100%;font:12px system-ui;fill:currentColor}
+#lens .lensCheck{display:flex;align-items:flex-start;gap:10px;color:inherit;font:inherit;border-top:1px solid var(--edge);padding:10px 0}
+#lens .lensCheck input{flex:none;width:17px;height:17px;accent-color:var(--leaf)}
+.lensRow{display:grid;grid-template-columns:40% 1fr 53px;font-size:13px;align-items:center;gap:6px;margin:9px 0}
+.lensRow div{height:13px;position:relative;background:linear-gradient(90deg,transparent 49%,var(--edge) 49% 51%,transparent 51%)}
+.lensRow i{display:block;position:absolute;height:100%;background:var(--leaf);border-radius:4px}
+#lens .siteLink{width:100%;text-align:left;margin:4px 0}
+#lensPhotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+#lensPhotos figure{margin:0;font-size:12px}
+#lensPhotos img{width:100%;aspect-ratio:1;display:block;border-radius:10px;margin-bottom:6px}
+.sheet{padding:12px 0;border-top:2px solid var(--leaf)}
+.sheet .lensCard,.sheet li{margin-bottom:10px}
+@media(max-width:740px){#lens .lensGrid{grid-template-columns:100%}#lens .lensCard{padding:12px}#lens .lensSoil{flex-direction:column}#lens .lensSoil svg{width:70%}.lensBar strong{display:none}#lens button,.lensBar button{font-size:13px;padding:9px}}
+#lensPrint{margin:0;font:13px/1.4 system-ui;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#lensPrint .lensCard{padding:12px}
+#lensPrint .sheet+.sheet{break-before:page}
+#lensPrint .lensRow{font-size:11px}
+#lensPrint .lensSoil{font-size:12px}
+#lensPrint .lensGrid{gap:10px}
+#lensPrint .sheet{padding-top:12px}
+@media print{.lensBar{display:none}}
+</style>
+<script src="qr.js"></script><script src="evidence.js"></script><script src="field.js"></script><script src="planner.js"></script><script>const offlineParts=[];</script><script src="../offline/part0.js"></script><script src="../offline/part1.js"></script><script src="../offline/part2.js"></script><script src="../offline/part3.js"></script><script src="../offline/part4.js"></script><script src="../offline/part5.js"></script><script>const [photos,pieces,atlases]=JSON.parse(offlineParts.join(''));offlineParts.length=0;const el=id=>document.getElementById(id),names=['Pre','Post','OLS','RF2','RF6'],times=['Pre-fire','Post-fire','Year 1','Year 2','Year 3'],pages=['Analysis','Locations','Model lab','Data & methods','Predict','Site report','Severity','Review tour','Map','Soil & climate','Watch changes','India study','Upload images','Carbon estimate','Overview','Satellite layers','Vegetation recovery','Fire inventory','Model results','Climate lab','Terrain 3D','Ask about a site','Word guide']
+let page=14,s=sites[26],mode='RGB',right=1,model=4,part='test',grid=-1,rows,pr
+function predict(r,h,m){
+ if(m===5)return enhanced(r,h)
+ if(m<2)return r[m+1]
+ let f=models[h][m-2]
+ if(m===2)return f.slice(1).reduce((v,c,i)=>v+c*r[i+1],f[0])
+ let sum=0
+ for(const [l,b,j,t,y] of f){
+  let i=0
+  while(l[i]>=0)i=Math.fround(r[1+j[i]])<=t[i]?l[i]:b[i]
+  sum+=y[i]
+ }
+ return sum/f.length
+}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,F=(x,n=3)=>x==null?'—':Number(x).toFixed(n)
+const opts=(a,i)=>a.map((v,k)=>`<option value="${k}" ${k==i?'selected':''}>${v}</option>`).join('')
+const tabs=(a,v,fn)=>`<div class=tabs>${a.map((x,k)=>`<button class="${x===v?'on':''}" onclick="${fn(k,x)};render()">${x}</button>`).join('')}</div>`
+const table=(h,r)=>`<div class=scroll><table><thead><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${r.map(x=>'<tr>'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
+const stats=a=>'<div class=stats>'+a.map(([x,y,z])=>`<article><small>${x}</small><b>${y}</b>${z}</article>`).join('')+'</div>'
+const title=x=>name4(x)
+function go(i){s=sites[i];page=0;grid=-1;mode="RGB";right=1;render();window.scrollTo(0,0)}
+function graph(o,p){
+ const all=o.concat(p).filter(v=>v!=null),lo=Math.min(0,...all),hi=Math.max(.8,...all),Y=v=>180-155*(v-lo)/(hi-lo)
+ let svg='<svg viewBox="0 0 460 217" aria-label="Mean NDVI by observation stage">'
+ for(let i=0;i<5;i++){let y=25+i*38.75;svg+=`<path d="M43 ${y}H440" stroke="#dee5df"/><text x="0" y="${y+4}" fill="#637670" font-size="12">${F(hi-(hi-lo)*i/4,2)}</text><text x="${57+i*91}" y="207" font-size="12" fill="#48635f" text-anchor="middle">${times[i]}</text>`}
+ for(let [a,c] of [[o,'#107462'],[[null,o[1],...p],'#d96329']]){
+ a.forEach((v,i)=>{if(v==null)return;let x=57+i*91,y=Y(v)
+ if(a[i-1]!=null)svg+=`<path d="M${x-91} ${Y(a[i-1])}L${x} ${y}" stroke="${c}" stroke-width="3" stroke-dasharray="${a===o?'none':'6 4'}"/>`
+ svg+=`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="white"><title>${F(v)}</title></circle>`})
+ }
+ return svg+'</svg>'
+}
+function analysis(){
+ rows=s.rows.filter(r=>grid<0||r[0]===grid)
+ pr=rows.map(r=>[0,1,2].map(h=>predict(r,h,model)))
+ let avg=i=>mean(rows.map(r=>r[i]).filter(v=>v!=null)),o=[1,2,7,8,9].map(avg),p=[0,1,2].map(h=>mean(pr.map(r=>r[h])))
+ let path='images/'+s.event_id,change=mode==='dNBR',patch=mode==='Patches',single=change||patch
+ return `<div class=row><div><small>Sentinel-2 • ${s.split} partition</small><h1>${title(s)}</h1>${s.start_anchor} – ${s.end_anchor} · <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/?mlat=${s.latitude}&mlon=${s.longitude}#map=11/${s.latitude}/${s.longitude}">${s.latitude}°, ${s.longitude}° ↗</a></div><div class=row><button onclick="page=5;render()">View report</button></div></div>
+ ${stats([['NDVI before',F(o[0]),s.obs[0][0]],['NDVI after',F(o[1]),s.obs[1][0]],['Change in NDVI',F(o[1]-o[0]),'Post minus pre'],['Mean dNBR',F(avg(3)-avg(4)),grid<0?rows.length+' eligible patches':'Patch '+grid]])}
+ <div class=grid><article><div class=row><h2>Satellite comparison</h2><small>5.12 × 5.12 km</small></div>
+ ${tabs(['RGB','NDVI','NBR','NDMI','dNBR','Patches'],mode,(i,x)=>"mode='"+x+"';grid=-1")}
+ <div class=map>${single?(patch?'<canvas id="patches" width=256 height=256></canvas>':`<img alt="NBR difference" data-layer="change">`):`<img alt="Comparison date" data-layer="${right}${mode}"><img id=left alt="Pre-fire" data-layer="0${mode}" style="clip-path:inset(0 50% 0 0)"><label style="left:10px">Before · ${s.obs[0][0]}</label><label style="right:10px">${s.obs[right][0]}</label><div id=bar style="left:50%"></div><input aria-label="Reveal before image" type=range value=50 oninput="el('left').style.clipPath='inset(0 '+(100-this.value)+'% 0 0)';el('bar').style.left=this.value+'%'">`}</div>
+ ${single?'':tabs(times.slice(1),times[right],i=>'right='+(i+1))}
+ ${patch?`<p>Green to red indicates increasing dNBR. Click an eligible square to inspect a 320 m patch. Grey squares lack paired data.</p><button onclick="grid=-1;render()">All patches</button>`:mode==='RGB'?'<p>Drag the divider to compare dates. Black pixels indicate missing data.</p>':`<div class=row>−1 <span class=legend style="background:linear-gradient(90deg,${change?'#093e48,#51b0a0,#f4edce,#e76d34,#631e32':'#152441,#ab7653,#ede5b8,#43a16d,#063c36'})"></span> +1</div><p>${change?'Pre minus post NBR. Red indicates larger declines. Values beyond ±1 saturate. This is a spectral change map.':'Dark pixels indicate missing data.'}</p>`}
+ </article><article><div class=row><h2>Vegetation recovery</h2><select aria-label="Forecast model" onchange="model=+this.value;render()">${opts(['Pre-fire baseline','Post-fire baseline','Linear regression','Forest · NDVI','Forest · 6 features','Soil + climate · OLS'],model)}</select></div>
+ <p>${grid<0?'Site average':'Patch '+grid} · <b class=good>● Observed</b> &nbsp; <b class=accent>┄ ${(names[model]||'Expanded')} forecast</b></p>
+ ${graph(o,p)}
+ ${table(['Horizon','Observed','Forecast','MAE','Pairs'],p.map((v,h)=>{let e=rows.flatMap((r,i)=>r[h+7]==null?[]:[Math.abs(pr[i][h]-r[h+7])]);return [(h+1)*12+' mo',F(o[h+2]),F(v),F(mean(e)),e.length]}))}
+ <div class=note>Predictions use all ${rows.length} selected patches. Observations and errors use available targets at each date. Lines connect annual estimates. NDVI measures greenness, which can return before tree cover recovers. ${s.split==='train'?'<b>Training site. These errors are in-sample.</b>':''}</div>
+ <hr><div class=row><h2>Scene inventory</h2><button class=primary onclick="downloadCSV()">Export forecasts ↓</button></div>
+ ${table(['Stage','Acquired','Valid pixels'],s.obs.map(([d,id,v],i)=>[times[i],`<span title="${id}">${d}</span>`,F(v,1)+'%']))}
+ </article></div>`
+}
+function draw(){
+ let c=el('patches'),ctx=c.getContext('2d')
+ ctx.fillStyle='#303c42';ctx.fillRect(0,0,256,256)
+ for(let r of s.rows){let x=r[0]%16*16,y=Math.floor(r[0]/16)*16
+ ctx.fillStyle='hsl('+(110-140*(r[3]-r[4]))+' 54% 49%)';ctx.fillRect(x,y,15,15)
+ if(grid===r[0]){ctx.strokeStyle='white';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,13,13)}}
+ c.onclick=e=>{let n=Math.floor(e.offsetY/c.clientHeight*16)*16+Math.floor(e.offsetX/c.clientWidth*16);if(s.rows.some(r=>r[0]===n)){grid=n;render()}}
+}
+function downloadCSV(){
+ let csv=['site,grid_id,split,model,months,predicted_ndvi,observed_ndvi',...rows.flatMap((r,i)=>pr[i].map((v,h)=>[s.event_id,r[0],s.split,(names[model]||'Expanded'),12*(h+1),v,r[h+7]].join(',')))].join('\n')
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=s.event_id+'-'+(names[model]||'Expanded')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function catalog(){return `<h1>Locations</h1><p>Select Explore to open one of the 40 study locations.</p><div class=tabs><select aria-label="Filter locations by country" id=cat5 onchange="filter5()"><option value="">All five forecast countries</option>${[...new Set(sites.map(x=>x.country))].sort().map(x=>'<option>'+x+'</option>').join('')}</select><input id=find5 placeholder="Search 40 sites" oninput="filter5()"></div><article style="margin-top:14px">${table(['Site','Anchor date','Partition','Patches','Coverage',''],sites.map((x,i)=>[title(x)+"<br>"+place4(x.event_id)+" · "+x.event_id.slice(-3),x.end_anchor,x.split,x.rows.length,x.paired_valid_pct+'%',`<button onclick="go(${i})">Explore →</button>`]))}</article>`}
+function lab(){return `<h1>Model lab</h1><p>Each horizon uses its own fit on 26 training sites. Lower MAE and RMSE indicate smaller errors.</p>${tabs(['validation','test'],part,(i,x)=>"part='"+x+"'")}<article>${table(['Model','Months','Patches','MAE','RMSE','R²','Site MAE'],scores.filter(r=>r[0]===part).map(([a,h,m,n,...v])=>[m,h*12,n,...v.map(x=>F(x,5))]))}<p>Pre and Post carry forward the respective observation. OLS uses least squares. RF2 uses two NDVI observations. RF6 and OLS also include paired NBR and NDMI.</p><a href="data/results.csv" download>Download metrics</a></article>`}
+function methods(){return `<h1>Data & methods</h1>${stats([['Sites',sites.length,'5 countries'],['Core observations',sites.length*5,'Sentinel-2 L2A'],['Patches',sites.reduce((n,s)=>n+s.rows.length,0),'320 m resolution'],['Follow-up','36 months','Three anniversaries']])}<div class=grid><article><h2>From reflectance to greenness</h2><p>The original 20 m rasters contain six bands. NDVI compares near infrared with red, NBR with SWIR2 and NDMI with SWIR1. Each index divides the difference by the sum. We average each index within a patch using at least 192 shared valid pixels. Anniversary targets need 128 valid pixels.</p><p>Coordinates mark sampling points. Each window may include unburned land or water. FIRMS clusters can belong to the same incident. Positive dNBR alone cannot establish burn severity.</p></article><article><h2>Research files</h2><p>Sites 031 and 034 share one training–validation scene. Validation site 014 shares two target scenes with test site 017. No training scene ID appears in test. Results describe these sites and do not establish transfer to independent fires.</p><div class=tabs>${['events','core','results'].map(n=>`<a href="data/${n}.csv" download>${n}.csv ↓</a>`).join('')}</div></article></div><article style="margin-top:16px">FireLens AI · Research demonstration<p>Sources · NASA POWER, USGS/USFS MTBS, Copernicus DEM GLO-30, NASA MCD64A1.061 and ESA WorldCover 2020 v100 (CC BY 4.0, modified Copernicus Sentinel data, DOI 10.5281/zenodo.5571936).</p><p>21CSP401L Major Project · AI-Based Wildfire Impact and Vegetation Recovery Assessment Using Multitemporal Satellite Imagery</p></article>`}
+function navigate(i){page=i;render();window.scrollTo(0,0)}
+function render(){try{draw9();tools9();extra11();simplify13();if([0,5,16].includes(page)){
+ const section=document.createElement('section')
+ section.className='brief16';section.id='brief16'
+ el('app').append(section)
+ if(page===16){
+  const select=el('area15')
+  if(selected3>=0&&exposed15(s).some(r=>r[0]===selected3))select.value=String(selected3)
+  show15(select.value)
+  if(selected3>=0&&!select.value)section.innerHTML='<h2>Square '+selected3+'</h2><p>This square falls outside the exposed-ground study. The chart above covers all flagged squares. Choose one from the menu above to see its analysis.</p>' 
+ }else if(page===0&&grid>=0){
+  section.innerHTML=brief16(s,exposed15(s).filter(r=>r[0]===grid),'Square '+grid+' · Exposed ground check')
+ }
+ else section.innerHTML=brief16(s,exposed15(s),'Squares with signs of exposed ground')
+}if(page===5)visualReport38();Lens.mount()}catch(err){fail9(err)}}
+function draw9(){
+ clearInterval(playTimer);playTimer=null;if(mapInstance){mapInstance.remove();mapInstance=null}
+ if(page!==0)analysis()
+ nav3();location5()
+ el('app').innerHTML=[analysis,catalog,()=>lab()+moreLab(),methods,custom,()=>environment()+report3()+evidence3(),()=>severity()+compareSensors3()+unetLab()+'<article><h2>Paired U-Net · '+sites[fire].event_source+'</h2><img style="width:min(100%,340px)" alt="Paired segmentation" src="assets/paired'+sites[fire].event_id+'.png"><p>Macro F1 '+F(paired[sites[fire].event_id].f1)+' · same reference colours as above</p></article>' ,()=>demo3()+guide()+'<article><h2>Extended experiments</h2><p>Compare the two recovery forecasts under Soil &amp; climate. Inspect the actual dates behind the time series. Check the results on eight Indian detection clusters separately. Finish by processing the two example GeoTIFFs from science/event_027.</p><div class=tabs><button onclick="navigate(9)">Soil</button><button onclick="navigate(10)">Timeline</button><button onclick="navigate(11)">India</button><button onclick="navigate(12)">GeoTIFFs</button></div></article>',earthPage,soil,playback,compareIndia,upload,carbon,home3,()=>inspect3(false),()=>regrowth15()+inspect3(true),atlas3,evaluate3,climate3,topo3,assist3,dictionary4][page]()
+ if(page===5)loadReport3()
+ if(page===14)drawHome3()
+ if(page===15||page===16)el('saveGrid3').onclick=saveGrid3
+ if(page===17)filterRegistry3(filterValue3)
+ if(page===19)weatherPlot3()
+ 
+ if(page===21)answer3(0)
+ if(page===8){const root=el('planet7');mountEarth().catch(e=>{if(root.isConnected)fail9(e)})}
+ if(page===10)loadFrames()
+ if(el('patches'))draw()
+ else if(page===0)showImages(s.event_id)
+ if(page===4)forecast()
+ easy4()
+ orbit6();shell8()
+}
+let models,scores
+const cache=new Map()
+async function read(url){
+ if(atlases[url])return {json:async()=>atlases[url]}
+ const part=/^media[/]m([0-7])[.]bin$/.exec(url)
+ if(part)return {arrayBuffer:async()=>Uint8Array.from(atob(pieces[Number(part[1])]),c=>c.charCodeAt(0)).buffer}
+
+ const r=await fetch(url)
+ if(!r.ok)throw new Error('Asset unavailable')
+ return r
+}
+// Cache the in-flight request too, so switching layers shares one download.
+function sceneData(id){
+ if(cache.has(id))return cache.get(id)
+ const task=(async()=>{
+  if(typeof photos!=='undefined')return photos[id]
+  for(let attempt=0;attempt<2;attempt++){
+   const controller=new AbortController()
+   const timer=setTimeout(()=>controller.abort(),9000)
+   try{
+    const response=await fetch('media/'+id+'.json',{signal:controller.signal})
+    if(!response.ok)throw Object.assign(Error('Image request failed'),{status:response.status})
+    return await response.json()
+   }catch(err){
+    if(attempt||[401,403,404].includes(err.status))throw err
+   }finally{clearTimeout(timer)}
+   await new Promise(resolve=>setTimeout(resolve,350))
+  }
+ })()
+ if(cache.size>=5)cache.delete(cache.keys().next().value)
+ cache.set(id,task)
+ task.catch(()=>{if(cache.get(id)===task)cache.delete(id)})
+ return task
+}
+function sceneError(message,err){
+ message.style.animation='none'
+ message.innerHTML=[401,403].includes(err.status)
+  ?'<button onclick="location.reload()">Session expired · Sign in again</button>'
+  :'<button onclick="render()">Images unavailable · Retry</button>'
+}
+async function showImages(id){
+ const box=document.querySelector('.map')
+ const message=document.createElement('label')
+ message.style='bottom:15px;left:15px;top:auto'
+ message.textContent='Loading scene…'
+ box.append(message)
+ try{
+  const images=await sceneData(id)
+  if(!box.isConnected)return
+  await Promise.all([...box.querySelectorAll('img[data-layer]')].map(img=>{
+   img.src=images[img.dataset.layer]
+   return img.decode()
+  }))
+  message.remove()
+ }catch(err){if(box.isConnected)sceneError(message,err)}
+}
+function custom(){
+ const f=['Pre-fire NDVI','Post-fire NDVI','Pre-fire NBR','Post-fire NBR','Pre-fire NDMI','Post-fire NDMI']
+ return '<small>Scenario analysis</small><h1>Forecast a new patch</h1><p>Starting values come from '+title(s)+', patch '+rows[0][0]+'. Adjust them to test your own paired indices. All calculations stay in this browser.</p><div class=grid><article><h2>Six spectral inputs</h2><p>Enter means from a common 320 m patch between −1 and 1.</p><form id=inputs oninput="forecast()" onsubmit="return false">'+f.map((x,i)=>'<label>'+x+'<input type=number min=-1 max=1 step=any required value="'+rows[0][i+1]+'"></label>').join('')+'</form><button onclick="render()">Restore patch</button><hr><h2>Batch prediction</h2><p>Upload a CSV locally with the following header. No data leaves this device.</p><code style="overflow-wrap:anywhere">pre_ndvi,post_ndvi,pre_nbr,post_nbr,pre_ndmi,post_ndmi</code><p><input type=file style="max-width:100%" accept=".csv" onchange="batch(this.files[0])"></p><div id=status></div></article><article><h2>Predicted NDVI</h2><div id=forecastTable></div><div class=note>Each method estimates annual greenness. Linear regression can extrapolate outside the NDVI range. Treat results for unfamiliar landscapes as exploratory.</div></article></div>'
+}
+function forecast(){
+ const fields=[...el('inputs').querySelectorAll('input')]
+ if(fields.some(i=>!i.validity.valid)){el('forecastTable').textContent='Each value must be a number between −1 and 1.';return}
+ const r=[0,...fields.map(i=>i.valueAsNumber)]
+ el('forecastTable').innerHTML=table(['Method','12 mo','24 mo','36 mo'],names.map((v,i)=>[v,...[0,1,2].map(h=>F(predict(r,h,i)))]))+'<p>OLS uses linear regression. RF2 uses the NDVI pair. RF6 uses all six values.</p>'+contributions(r)
+}
+async function boot(){
+ let chunksDone38=0;step38(60,"Loading recovery models…")
+ try{
+ const chunks=await Promise.all(Array.from({length:8},async(_,i)=>{const chunk=await (await read('media/m'+i+'.bin')).arrayBuffer();step38(60+4*++chunksDone38);return chunk}))
+ const data=new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'))
+ ;[models,scores]=await new Response(data).json()
+ if(!restore9())page=8
+ render();ready38(true)
+ }catch(e){ready38(false);el('app').innerHTML='Unable to load the model. Check your connection and use an up-to-date browser. <button onclick="location.reload()">Retry</button>';console.error(e)}
+}
+boot()
+
+function environment(){
+ let d=contextData[s.event_id],obs=d.obs,first=Date.parse(obs[0][0]),last=Date.parse(obs.at(-1)[0])
+ let dots=obs.map(([date,v,q])=>`<circle cx="${25+410*(Date.parse(date)-first)/(last-first)}" cy="${115-v*90}" r="4" fill="#138d78"><title>${date} · NDVI ${v} · ${q}% clear</title></circle>`).join('')
+ return `<h1>Site report · ${title(s)}</h1>${pin4(s.event_id,s.latitude,s.longitude)}<div class=row><p>Whole window · EPSG ${s.epsg} · ${s.start_anchor} – ${s.end_anchor}</p><div><button onclick="go(sites.indexOf(s))">Open analysis</button> <button onclick="print()">Save PDF</button></div></div>
+ ${stats([['Median elevation',d.dem+' m','Copernicus DEM'],['Tree cover',d.tree+'%','WorldCover 2020'],['Rainfall',d.rain+' mm','30 days before end'],['Mean temperature',d.temp+' °C','Same 30 days']])}
+ <div class=grid><article><h2>Additional greenness observations</h2><p>${obs.length} Sentinel-2 dates · window mean NDVI</p><svg viewBox="0 0 465 230">${[1,.5,0,-.5,-1].map(v=>`<path d="M25 ${115-v*90}H445" stroke="#cdd7d0"/><text font-size="10" y="${118-v*90}">${v}</text>`).join('')}${dots}<text x="25" y="226" font-size="11">${obs[0][0]}</text><text x="380" y="226" font-size="11">${obs.at(-1)[0]}</text></svg><p>Cloud-free coverage varies by date. These additional observations are separate from the paired-patch forecasts.</p>
+ <details><summary>Dates and coverage</summary>${table(['Date','NDVI','Valid %'],obs)}</details></article>
+ <article><h2>Initial spectral change</h2><p>Area by pre-fire minus post-fire NBR across paired valid pixels. Each pixel represents 0.04 hectares.</p>
+ ${table(['dNBR','Hectares','Share'],d.area.map((v,i)=>[['≤ 0','0 to 0.30','Above 0.30'][i],F(v,2),F(100*v/d.area.reduce((a,b)=>a+b),1)+'%']))}
+ <p>MODIS MCD64A1 marked ${d.modis}% of the known aligned cells as burned. Its native grid is approximately 500 m. Neither the coarse estimate nor the spectral bins establish a precise fire perimeter.</p><div class=note>Rainfall and temperature come from NASA POWER. Elevation and 2020 tree cover describe the landscape. They are excluded from the forecasting inputs. WorldCover 2020 may postdate the fire.</div></article></div>
+ <article style="margin-top:14px"><h2>Forecast and observation</h2><p>${(names[model]||'Expanded')} · ${rows.length} selected patches · ${s.split} partition. Errors use paired targets only.</p>
+ ${table(['Months','Observed NDVI','Forecast NDVI','MAE'],[0,1,2].map(h=>[(h+1)*12,F(mean(rows.map(r=>r[h+7]).filter(x=>x!=null))),F(mean(pr.map(x=>x[h]))),F(mean(rows.flatMap((r,i)=>r[h+7]==null?[]:[Math.abs(r[h+7]-pr[i][h])]))) ]))}
+ <p>Vegetation greenness is a spectral indicator. It does not measure the return of original species or mature forest structure.</p></article>
+ <details style="margin-top:18px"><summary>Locate the sampling point on OpenStreetMap · requires internet</summary><iframe loading=lazy title="Site location" width="100%" height=380 src="https://www.openstreetmap.org/export/embed.html?bbox=${s.longitude-.09},${s.latitude-.07},${s.longitude+.09},${s.latitude+.07}&layer=mapnik&marker=${s.latitude},${s.longitude}"></iframe></details>`
+}
+let fire=38
+function severity(){
+ if(!contextData[sites[fire]?.event_id]?.mtbs)fire=35
+ let d=contextData[sites[fire].event_id].mtbs,labels=['Unburned / low','Low','Moderate','High']
+ return `<small>Separate experiment · California</small><h1>Burn severity</h1><p>Train a random forest on four fires and test the fifth. Switch fires to view each held-out result.</p>
+ ${tabs(sites.slice(35).map(x=>x.event_source),sites[fire].event_source,i=>'fire='+(35+i))}
+ <div class=grid><article><h2>MTBS reference</h2><img style="width:100%;margin-top:10px;image-rendering:pixelated" src="${d.ref}" alt="MTBS reference classification"></article>
+ <article><h2>Forest prediction · F1 ${F(d.f1)}</h2><img style="width:100%;margin-top:10px;image-rendering:pixelated" src="${d.pred}" alt="Predicted classification"></article></div>
+ <div class=tabs>${[...labels,'Excluded'].map((x,i)=>`<span><b style="color:#${['41835f','d3c868','eb7b37','9a272a','1f2d2f'][i]}">■</b> ${x}</span>`).join(' ')}</div>
+ <div class=grid><article><h2>Confusion matrix</h2><p>Rows show MTBS classes. Columns show predictions.</p>${table(['Reference',...labels],d.cm.map((r,i)=>[labels[i],...r]))}</article>
+ <article><h2>Transfer across fires</h2>${table(['Held out','Accuracy','Macro F1'],sites.slice(35).map(x=>{let m=contextData[x.event_id].mtbs;return [x.event_source,F(m.accuracy*100,1)+'%',F(m.f1)]}))}<p>Six paired spectral values per pixel, up to 6,000 training pixels per fire, 60 trees and four classes. MTBS is a satellite-derived reference. Results describe agreement with these maps. Pixels from one fire are spatially correlated.</p><button onclick="go(fire)">Inspect this fire →</button></article></div>`
+}
+function guide(){
+ return `<small>21CSP401L · Final review</small><h1>Can two images predict three years of greenness?</h1><p>Use these six steps for an eight-minute walkthrough. Each opens the corresponding experiment.</p><div class=grid>${[
+ ['01 · Inspect a fire','Australia 027 shows a strong initial decline. Compare NDVI before the fire and at the first anniversary.',"go(26);mode='NDVI';right=2;render()"],
+ ['02 · Check observations','Compare extra acquisition dates with the annual targets. Identify which pixels were actually visible.',"go(26);page=5;render()"],
+ ['03 · Test a forecast','Change the post-fire NDVI for a patch. Compare the linear estimate and both forests.',"page=4;render()"],
+ ['04 · Explain a failure','At the Glass fire inspect why carrying forward the post-fire value can beat RF6 at year one.',"model=4;go(39)"],
+ ['05 · Compare error','Inspect the held-out groups. Linear regression leads MAE twice. RF6 narrowly leads in year three.',"page=2;part='test';render()"],
+ ['06 · Separate severity from recovery','Compare Creek and Kincade. What happens when the classifier transfers to a new fire?', "page=6;render()"]
+ ].map(([a,b,c])=>`<article><h2>${a}</h2><p>${b}</p><button onclick="${c};window.scrollTo(0,0)">Open →</button></article>`).join('')}</div>`
+}
+function contributions(r){
+ const labels=['Pre NDVI','Post NDVI','Pre NBR','Post NBR','Pre NDMI','Post NDMI']
+ return '<hr><h2>Why the linear forecast changes</h2><p>Each term is the fitted coefficient multiplied by your input. Add the intercept to get the prediction before rounding.</p>'+table(['OLS term','12 mo','24 mo','36 mo'],['Intercept',...labels].map((v,i)=>[v,...models.map(m=>F(m[0][i]*(i?r[i]:1),4))]))
+}
+async function batch(file){
+ if(!file)return
+ let status=el('status')
+ try{
+ if(file.size>2000000)throw Error('Maximum size is 2 MB.')
+ let lines=(await file.text()).trim().split(/\r?\n/)
+ if(lines.shift().trim()!=='pre_ndvi,post_ndvi,pre_nbr,post_nbr,pre_ndmi,post_ndmi'||!lines.length||lines.length>10000)throw Error('Use the exact header shown and 1–10,000 data rows.')
+ let result=['row,months,Pre,Post,OLS,RF2,RF6']
+ for(let [i,line] of lines.entries()){
+ let v=line.split(',')
+ if(v.length!==6||v.some(x=>!x.trim()||!Number.isFinite(+x)||Math.abs(+x)>1))throw Error('Invalid values on line '+(i+2))
+ let r=[0,...v.map(Number)]
+ for(let h=0;h<3;h++)result.push([i+1,12*(h+1),...names.map((_,j)=>predict(r,h,j))].join(','))
+ if(i%100===0){status.textContent='Scoring row '+(i+1);await new Promise(resolve=>setTimeout(resolve,0))}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([result.join('\n')],{type:'text/csv'}));a.download='forecasts.csv';a.textContent='Download '+lines.length+' forecasts';status.replaceChildren(a)
+ }catch(e){status.textContent=e.message}
+}
+
+</script><link rel="stylesheet" href="atlas.css"><script src="satellite.js"></script><script src="atlas.js"></script></html>

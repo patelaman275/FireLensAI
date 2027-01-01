@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FireLens AI | Google 3D preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071927;color:#efffff;font:16px/1.5 system-ui;display:flex;flex-direction:column;height:100dvh}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 4%;gap:12px;flex-wrap:wrap}
+a,b{color:#86efcf}main{flex:1;display:grid;place-items:center;background:radial-gradient(ellipse at 20% 70%,#15495a,transparent 70%);min-height:400px}
+form{background:#102636;padding:clamp(18px,4vw,40px);border:1px solid #315063;border-radius:18px;width:min(94%,520px)}
+input,button{font:inherit;border:1px solid #365665;border-radius:10px;padding:10px 14px;color:inherit;background:#081925}
+input,form button{display:block;width:100%;margin:12px 0}button{cursor:pointer;background:#86efcf;color:#072320;font-weight:650}
+small,p{color:#c5d6df}#status{margin:0;padding:8px 4%;font-size:14px}gmp-map-3d{width:100%;height:100%}
+</style>
+<header><div><b>FireLens AI　/　Google 3D</b><div id="place"></div></div><button id="reset">Clear key</button></header>
+<main id="panel"><form id="setup"><b>LOCAL PREVIEW</b><h2>Explore the surrounding terrain</h2>
+<p>Use a Google Maps Demo Key for this review. Google receives your key and the selected coordinates. Coverage varies by location.</p>
+<a target="_blank" rel="noopener" href="https://console.cloud.google.com/google/maps-hosted/tos">Get a free Demo Key ↗</a>
+<label for="key" style="display:block;margin-top:20px">Demo key</label>
+<input required id="key" type="password" autocomplete="off" spellcheck="false">
+<button>Open Google 3D</button><small>Stored only for this tab session. Close this tab to return to FireLens.</small></form></main>
+<p id="status" role="status">Google imagery provides geographic context. Use the dated FireLens scenes for fire analysis.</p>
+<script>
+const el=id=>document.getElementById(id)
+const q=new URLSearchParams(location.hash.slice(1))
+const lat=Number(q.get('lat')),lng=Number(q.get('lng'))
+const valid=['lat','lng'].every(k=>q.get(k)?.trim()) && Math.abs(lat)<=90 && Math.abs(lng)<=180
+el('place').textContent=valid?q.get('site')+' · '+lat.toFixed(4)+'°, '+lng.toFixed(4)+'°':'Select a location in FireLens'
+const clear=()=>{sessionStorage.removeItem('mapsDemo');location.reload()}
+el('reset').onclick=clear
+let timer,failed=false
+function fail(){
+ if(failed)return
+ failed=true
+ clearTimeout(timer)
+ sessionStorage.removeItem('mapsDemo')
+ el('panel').replaceChildren()
+ const retry=document.createElement('button')
+ retry.textContent='Try another Demo Key'
+ retry.onclick=clear
+ el('panel').append(retry)
+ el('status').textContent='Google 3D unavailable. Check the key, quota, network and browser graphics support. The original FireLens tab still works.'
+}
+window.gm_authFailure=fail
+async function load(key){
+ if(!valid||!key)return
+ sessionStorage.setItem('mapsDemo',key)
+ el('panel').textContent='Loading Google 3D…'
+ timer=setTimeout(fail,25000)
+ window.startMap=async()=>{
+  try{
+   const {Map3DElement,MapMode}=await google.maps.importLibrary('maps3d')
+   if(failed)return
+   const map=new Map3DElement({center:{lat,lng,altitude:0},range:12000,tilt:44,heading:0,mode:MapMode.HYBRID})
+   map.addEventListener('gmp-error',fail)
+   map.addEventListener('gmp-steadychange',()=>clearTimeout(timer))
+   el('panel').replaceChildren(map)
+  }catch{fail()}
+ }
+ const script=document.createElement('script')
+ script.onerror=fail
+ script.src='https://maps.googleapis.com/maps/api/js?'+new URLSearchParams({key,loading:'async',callback:'startMap',v:'weekly'})
+ document.head.append(script)
+}
+el('setup').onsubmit=e=>{e.preventDefault();load(el('key').value.trim())}
+if(!valid)el('panel').textContent='Close this tab and choose a study site first.'
+else if(sessionStorage.getItem('mapsDemo'))load(sessionStorage.getItem('mapsDemo'))
+</script></html>

@@ -14,7 +14,7 @@ def export(model):
              t.threshold.tolist(),t.value[:,0,0].tolist()] for t in (e.tree_ for e in model.estimators_)]
 
 def run():
-    data=pd.read_csv(ROOT/'patches.csv')
+    data=pd.read_csv(ROOT/'hub'/'dataset'/'patches.csv')
     assert len(data)==9178 and data.groupby('site').split.nunique().max()==1
     assert not data.duplicated(['site','grid']).any()
     assert np.isfinite(data[FEATURES]).all().all()
@@ -42,7 +42,7 @@ def run():
     scores.to_csv(out/'scores.csv',index=False)
     with gzip.open(out/'firelens.json.gz','wt',compresslevel=3) as f:
         json.dump([models,rows],f,allow_nan=False)
-    (out/'predict.py').write_bytes((ROOT/'predict.py').read_bytes())
+    (out/'predict.py').write_bytes((ROOT/'hub'/'model'/'predict.py').read_bytes())
     check=scores.merge(pd.read_csv(ROOT/'results.csv'),on=['split','year','model','n'],validate='1:1')
     assert len(check)==30
     print(scores.query("split=='test'").pivot(index='model',columns='year',values='mae'))

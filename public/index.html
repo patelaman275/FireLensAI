@@ -1,0 +1,229 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>FireLensAI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:#142e2c;font:14px Arial,sans-serif}header,.row,nav,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#102f2b;color:white;padding:17px 4%;gap:30px}header strong{font-size:23px;letter-spacing:-1px}header i{color:#98e3af;font-style:italic}nav{margin-right:auto}button,select,a,input{font:inherit;cursor:pointer}button,a,select,input{border:1px solid #d7dfda;padding:9px 13px;border-radius:8px;color:inherit;background:white;text-decoration:none}nav button,header a{background:transparent;border:0;color:#b9d1c8}nav button.on{background:#295049;color:white}button:hover,a:hover{box-shadow:inset 0 0 0 1px #659c8d}.on,.primary{background:#126451;color:white;border-color:transparent}main{max-width:1460px;margin:auto;padding:26px 4%}.row{justify-content:space-between}h1{margin:6px 0;font-size:30px;letter-spacing:-1px}h2{font-size:18px;margin:0}small,.tag{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#52716a;font-weight:bold}.tag{color:#b4e8c7}p{line-height:1.55;color:#566b65;margin:7px 0}.stats,.grid{display:grid;gap:16px;margin-top:18px;grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:1.12fr 1fr;align-items:start}article{background:white;border:1px solid #dde3dd;border-radius:15px;padding:19px;min-width:0;box-shadow:0 3px 8px #263b3004}.stats b{display:block;font-size:27px;margin:9px 0 3px;letter-spacing:-.9px}.stats article{padding:15px 19px}.tabs{gap:5px;margin:14px 0}.tabs button{padding:7px 10px;font-size:13px}.map{width:100%;max-width:570px;aspect-ratio:1;position:relative;overflow:hidden;background:#182422;border-radius:10px;margin:auto}.map img,.map input,.map canvas{position:absolute;width:100%;height:100%;inset:0;margin:0}.map input{opacity:0;cursor:ew-resize}.map label{position:absolute;top:13px;background:#10201dd9;color:white;padding:7px 10px;border-radius:5px;font-size:12px;pointer-events:none}#bar{position:absolute;top:0;bottom:0;width:2px;background:white;pointer-events:none}#bar:after{content:'◀ ▶';white-space:nowrap;position:absolute;top:49%;left:-17px;background:white;padding:9px 7px;border-radius:30px;font-size:12px}canvas{cursor:crosshair;image-rendering:pixelated}.legend{height:7px;border-radius:4px;flex:1}.note{border-radius:9px;background:#eef5ef;padding:12px;margin-top:12px;font-size:13px;line-height:1.6}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:right;padding:11px 6px;white-space:nowrap;border-bottom:1px solid #e9ede9;font-variant-numeric:tabular-nums}th{color:#60756d;font-size:12px}td:first-child,th:first-child{text-align:left}tr:hover{background:#f5f9f5}svg{width:100%;display:block}footer{margin-top:24px;font-size:12px;color:#59716b}.accent{color:#b84c25}.good{color:#09745a}hr{border:0;border-top:1px solid #e2eae5;margin:18px 0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{gap:10px}nav{order:3;gap:0}nav button{padding:8px}.tag{display:none}article{padding:13px}.stats article{padding:12px}.stats b{font-size:23px}select{max-width:100%}}
+@media print{header,button,select,input,footer,.tabs{display:none}main{padding:0}.grid{grid-template-columns:1fr 1fr;gap:8px}.stats{grid-template-columns:repeat(4,1fr)}article{padding:8px;break-inside:avoid}body{font-size:11px}*{print-color-adjust:exact}td,th{padding:5px 2px;font-size:10px}}
+.night{background:#091916;color:#ecf3ed}.night article,.night input,.night select,.night button:not(.on){background:#142c28;color:#ebf3f0;border-color:#335149}.night p,.night small,.night th,.night footer{color:#afc4bb}.night .note,.night tr:hover{background:#234039}.night .good{color:#60dbb2}.night .accent{color:#ffaa79}.night svg text{fill:#bcd3cc}.night td{border-color:#39544a}.map input{appearance:none;padding:0}.map input::-webkit-slider-thumb{appearance:none;width:2px;height:100%}.map input::-webkit-slider-runnable-track{height:100%}input[type=number]{width:100%;margin:5px 0 12px}.grid>article{overflow:hidden}a{display:inline-block}.night a{background:#234039}header{gap:14px}header button{font-size:13px}@media(max-width:600px){h1{font-size:23px}.stats{gap:8px}.row{gap:6px}.map label{font-size:10px;padding:5px}nav{gap:2px}.stats small{font-size:10px}.stats article{font-size:12px}}
+nav{gap:2px}nav button{padding:9px}summary{cursor:pointer}iframe{border:0} @media print{details{display:none}.night{background:white;color:black}article{break-inside:avoid}} </style><link rel=stylesheet href="leaflet.css"><link rel=stylesheet href="review.css"><link rel=stylesheet href="studio.css"><meta name="theme-color" content="#07131f"><link rel="icon" type="image/svg+xml" href="firelens.svg"><link rel="apple-touch-icon" href="icon192.png"><link rel="manifest" href="manifest.webmanifest"><body class="night">
+<script>
+function applyTheme10(dark){
+ document.body.classList.toggle('night',dark)
+ document.querySelector('meta[name="theme-color"]').content=dark?'#050B14':'#EEF3F1'
+ const button=document.getElementById('theme10')
+ if(button){button.title=dark?'Switch to light theme':'Switch to dark theme';button.setAttribute('aria-label',button.title)}
+}
+function toggleTheme10(){
+ commitTheme18(!document.body.classList.contains('night'))
+}
+function commitTheme18(dark){
+ applyTheme10(dark)
+ try{localStorage.setItem('firelens-theme',dark?'dark':'light')}catch{}
+ if(typeof chart3!=='undefined'&&chart3&&!chart3.isDisposed()){
+  const color=getComputedStyle(document.body).getPropertyValue('--muted')
+  chart3.setOption({textStyle:{color},legend:{textStyle:{color}},xAxis:{axisLabel:{color}},yAxis:{axisLabel:{color}}})
+ }
+}
+try{applyTheme10(localStorage.getItem('firelens-theme')!=='light')}catch{applyTheme10(true)}
+</script>
+<style>
+#launch38{position:fixed;inset:0;z-index:2147483600;display:grid;place-content:center;text-align:center;color:#102f3b;background:radial-gradient(ellipse at 50% 39%,#c8f8e7,transparent 51%),#f4f9fa;transition:opacity .45s ease,visibility .45s;font-family:system-ui,sans-serif;--mint:#00755e}
+.night #launch38{color:#f3fbff;background:radial-gradient(ellipse at 50% 40%,#113e46,transparent 53%),#040f1e;--mint:#83f5cf}
+#launch38:before{content:"";position:absolute;inset:0;background:radial-gradient(currentColor .7px,transparent 1px) 50% 50%/32px 32px;opacity:.14;mask-image:radial-gradient(ellipse,black,transparent 72%);pointer-events:none}
+#launch38.done{opacity:0;visibility:hidden;pointer-events:none}
+#launch38 .orb{width:min(58vw,30vh,228px);aspect-ratio:1;margin:auto;position:relative;display:grid;place-items:center}
+#launch38 .orb img{width:38%;height:auto;filter:drop-shadow(0 9px 21px #009e8a55);animation:breathe38 3s ease-in-out infinite}
+#launch38 .orb i{position:absolute;inset:13%;border:1px solid color-mix(in srgb,var(--mint) 32%,transparent);border-radius:50%;animation:orbit38 7s linear infinite}
+#launch38 .orb i:nth-child(2){inset:1%;animation-duration:13s;animation-direction:reverse;transform:rotate(145deg)}
+#launch38 .orb i:nth-child(3){inset:22%;animation-duration:4s}
+#launch38 .orb i:after{content:'';position:absolute;top:49%;left:-4px;width:7px;height:7px;background:var(--mint);border-radius:100%;box-shadow:0 0 12px var(--mint)}
+#launch38 .orb i:nth-child(2):after{background:#ff995e;box-shadow:0 0 14px #ff995e;top:10%;left:16%}
+@keyframes orbit38{to{rotate:360deg}}@keyframes breathe38{50%{transform:translateY(-4px) scale(1.045)}}
+#launch38 strong{display:block;font-size:clamp(29px,5vw,41px);letter-spacing:-1.8px;margin:14px 0 4px}
+#launch38 em{color:var(--mint);font-weight:500}
+#launch38 span{font-size:13px;opacity:.8}
+#launch38 progress{display:block;width:min(74vw,278px);margin:25px auto 15px;appearance:none;height:4px;border:0;border-radius:6px;background:#899cab33;overflow:hidden;accent-color:var(--mint)}
+#launch38 progress::-webkit-progress-bar{background:transparent}#launch38 progress::-webkit-progress-value{background:var(--mint);transition:width .32s}
+#launch38 progress::-moz-progress-bar{background:var(--mint)}
+#launch38 button{margin:14px auto}
+body:has(#launch38:not(.done)){overflow:hidden}
+@media(prefers-reduced-motion:reduce){#launch38,#launch38 *{animation:none!important;transition:none!important}}
+</style>
+<div id="launch38"><div class="orb" aria-hidden="true"><i></i><i></i><i></i><img src="firelens.svg" alt=""></div><strong>FireLens<em>AI</em></strong><span>Wildfire impact &amp; vegetation recovery</span><progress id="meter38" max="100" value="2" aria-label="Startup progress"></progress><span id="stage38" role="status">Preparing the map…</span><button hidden onclick="location.reload()">Reload</button></div>
+<script>
+const launch38=document.getElementById('launch38'), start38=performance.now()
+let loaded38=0
+function step38(val,msg){
+ const m=document.getElementById('meter38');if(!m||val<m.value)return
+ m.value=val;if(msg)document.getElementById('stage38').textContent=msg
+}
+function asset38(e){if(e.target.tagName==='SCRIPT'&&e.target.src)step38(Math.min(58,3+ ++loaded38*1.25),loaded38===14?'Connecting study locations…':null)}
+window.addEventListener('load',asset38,true)
+const slow38=setTimeout(()=>{document.getElementById('stage38').textContent='Taking longer than usual. Check your connection.';launch38.querySelector('button').hidden=false},17000)
+function ready38(ok){
+ clearTimeout(slow38);window.removeEventListener('load',asset38,true)
+ if(ok)step38(100,'Ready to explore')
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+ setTimeout(()=>{launch38.classList.add('done');setTimeout(()=>launch38.remove(),480)},reduce||!ok?0:120)
+}
+</script>
+<style>#visual38{--a:#007660;--b:#ab510b;--soft:#547077;--grid:#9eb9b840;--paper:#ffffffed;--stroke:#bcd3d6aa;color:#112e36;display:block;font-family:system-ui,sans-serif}
+.night #visual38{--a:#7aedca;--b:#ffb269;--soft:#adc2d2;--paper:#102134ed;--stroke:#a4cfe22e;color:#f0f8ff}
+#visual38 *{box-sizing:border-box}
+#visual38 .head38,#visual38 .keys38{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#visual38 .head38{margin:12px 0 22px}
+#visual38 .tag38{font-size:11px;color:var(--a);font-weight:750;letter-spacing:1.5px;text-transform:uppercase}
+#visual38 h1,#visual38 h2{color:inherit;line-height:1.2;margin:6px 0;letter-spacing:-.035em}
+#visual38 h1{font-size:clamp(24px,3vw,36px)}#visual38 h2{font-size:20px}
+#visual38 p,#visual38 figcaption{color:var(--soft);line-height:1.55;font-size:14px;margin:6px 0 12px}
+#visual38 .cards38{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(255px,1fr);gap:16px}
+#visual38 .tile38{min-width:0;border:1px solid var(--stroke);border-radius:22px;padding:clamp(16px,2vw,26px);background:var(--paper);box-shadow:0 8px 30px #0018280b;animation:rise38 .48s ease-out both}
+#visual38 .tile38:first-child{background:linear-gradient(145deg,#28cfa014,transparent 50%),var(--paper)}
+#visual38 .keys38{justify-content:flex-start;color:var(--soft);font-size:12px;margin:12px 0}
+#visual38 .keys38 span:before{content:'';display:inline-block;width:20px;border-top:3px solid var(--a);margin-right:6px;vertical-align:middle}
+#visual38 .keys38 span+span:before{border-color:var(--b);border-top-style:dashed}
+#visual38 svg{width:100%;height:auto;display:block;overflow:visible;max-height:340px;background:none}
+#visual38 svg text{fill:var(--soft);font:13px system-ui,sans-serif}
+#visual38 .stroke38{stroke-dasharray:1;animation:draw38 1s ease both}
+#visual38 .chart38{margin-top:14px}
+#visual38 .row38{margin:18px 0;font-size:13px;font-weight:600}
+#visual38 .bar38{background:var(--grid);height:12px;overflow:hidden;border-radius:999px;margin:7px 0}
+#visual38 .bar38 i{height:100%;display:block;background:linear-gradient(90deg,#16967e,var(--a));border-radius:inherit;transform-origin:left;animation:grow38 .8s ease both}
+#visual38 .row38 b{float:right;color:var(--a)}
+#visual38 .photos38{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#visual38 figure{margin:0}#visual38 figure img{width:100%;aspect-ratio:1.6;object-fit:contain;border-radius:12px;background:#091b25;transition:transform .3s}
+#visual38 figure img:hover{transform:translateY(-3px)}
+#visual38 button{cursor:pointer;transition:transform .2s,box-shadow .2s;border-radius:12px}
+#visual38 button:hover{transform:translateY(-2px);box-shadow:0 7px 20px #0b8e7825}
+#visual38 .actions38{display:flex;flex-wrap:wrap;gap:8px}
+#visual38 .actions38 button:first-child{color:#072923;background:#84efd0;border:1px solid #4dcba8;font-weight:700}
+#visual38 .point38:focus,#visual38 .point38:hover{stroke:currentColor;stroke-width:3;outline:none}
+#visual38 output{display:block;font-size:13px;color:var(--soft);min-height:21px}
+#visual38 .photo38{margin:16px 0}
+#details38{margin:16px 0;max-width:100%;overflow-wrap:anywhere}
+#details38>summary{font-size:15px;font-weight:650;cursor:pointer;padding:16px}
+@keyframes rise38{from{opacity:0;transform:translateY(8px)}}@keyframes draw38{from{stroke-dashoffset:1}}@keyframes grow38{from{transform:scaleX(0)}}
+@media(max-width:970px){#visual38 .cards38{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){#visual38 .photos38{gap:6px}#visual38 figure img{aspect-ratio:1}#visual38 figcaption{font-size:11px}#visual38 svg text{font-size:17px}#visual38 .tile38{padding:14px}#visual38 .actions38 button{font-size:13px;padding:10px}}
+@media(prefers-reduced-motion:reduce),print{#visual38 *{transition:none!important;animation:none!important}}
+@media print{body #visual38,body.night #visual38{--a:#006956;--b:#a54808;--soft:#364858;--paper:white;--stroke:#ddd;color:#132a39;print-color-adjust:exact}#visual38 .actions38,#details38:not([open]),#visual38 output{display:none!important}#visual38 .tile38{break-inside:avoid;padding:12px}#visual38 .cards38{grid-template-columns:1.6fr 1fr}#visual38 figure img{height:135px}#visual38 .row38{margin:10px 0}}
+</style><style>#planet7 #stars39{position:absolute;top:0;left:0;pointer-events:none;width:100%;height:100%;max-width:none;max-height:none}
+
+#planet7 #space7{z-index:0}
+body #planet7 .glass7{z-index:3}
+body #planet7 #tip8{z-index:5}
+body #planet7:before,body #planet7:after{display:none}
+body.night #planet7{background:radial-gradient(ellipse at 55% 50%,#112542 0%,#061324 52%,#020712 100%)}
+body.night #planet7 .glass7{background:linear-gradient(132deg,#182f47b8,#081624bc)!important;border-color:#c9eaff30!important;box-shadow:0 14px 44px #0003,inset 0 1px #ffffff0a!important}
+body #planet7 .search7 h1{letter-spacing:-.04em}
+body #planet7 .search7 small{font:600 10px system-ui;letter-spacing:1.8px;text-transform:uppercase}
+body #planet7 .buttons7{border-radius:24px;gap:5px;padding:6px}
+body #planet7 .buttons7 button{border-radius:50%;transition:background .2s,transform .2s}
+body #planet7 .buttons7 button:hover{transform:scale(1.07);background:#78efcf36}
+body #planet7 button:focus-visible,body #planet7 select:focus-visible{outline:2px solid #67dcc6;outline-offset:2px}
+@media(min-width:741px){body #planet7 .search7,body #planet7 #info7{border-radius:20px}}
+@media(prefers-reduced-motion:reduce){body #planet7 .buttons7 button{transition:none}}
+</style><style>
+body #auth5{width:min(390px,92vw);padding:28px;background-image:radial-gradient(ellipse at 0 0,#2dd8ac1a,transparent 65%)}
+#auth5 .identity41{display:flex;align-items:center;gap:12px;margin-bottom:23px;font:700 24px system-ui;letter-spacing:-1px}
+#auth5 .identity41 i{color:#04765d;font-weight:500}
+.night #auth5 .identity41 i{color:#89f6cf}
+#auth5 .identity41 img{box-shadow:0 5px 18px #00947933;border-radius:14px}
+#auth5 h2{margin:0 0 8px;font:650 21px system-ui;letter-spacing:-.5px}
+#auth5 #notice5{line-height:1.6;font-size:15px;margin:0}
+#auth5 #google5:empty{margin:16px 0 0}
+#auth5 #google5>button,#auth5>button{width:100%;min-height:44px;border-radius:12px}
+#auth5 #google5>button.primary{background:#092333;color:white;border:1px solid #77919f}
+#auth5 #google5>button.primary:hover{background:#12455b}
+#auth5::backdrop{background:#020a19a3;backdrop-filter:blur(9px)}
+</style><div class=sky10 aria-hidden=true></div>
+<header><strong role="button" tabindex="0" aria-label="FireLens AI overview" onclick="navigate(14)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><img class=brand10 src="firelens.svg" alt=""> FireLens<i>AI</i></strong><select id=jump3 aria-label="Go to view" onchange="navigate(+this.value)"></select><nav id="nav"></nav><button id=fold8 aria-label="Toggle sidebar" onclick="document.body.classList.toggle('fold8')">☰</button></header><main><div class="crumb row"><span id=where3 hidden></span><div id=local8></div><button onclick="search8()" title="Search locations and tools (Ctrl + K)">Search</button><div class=tabs><button onclick="help8()" title="Quick start and settings">Help</button><button id="account5" onclick="login5()">Guest mode</button><button id=theme10 aria-label="Switch to light theme" onclick="toggleTheme10()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="sun21"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></g><path class="moon21" fill="currentColor" d="M20.7 14.4A9 9 0 0 1 9.6 3.3a9 9 0 1 0 11.1 11.1Z"/></svg></button><button onclick="present8()">⛶ Present</button></div></div><dialog id=pop8></dialog><div id=tour8 hidden></div><div id=printLabel>FireLens AI　 /　 Wildfire impact assessment　 ·　 SRMIST</div><dialog id="auth5" aria-labelledby="heading5" aria-describedby="notice5"><div class="identity41"><img src="firelens.svg" width="52" height="52" alt=""><span>FireLens<i>AI</i></span></div><h2 id=heading5>Explore as a guest</h2><p id="notice5" role="status"></p><div id="google5"></div><button onclick="this.closest('dialog').close()">Close</button></dialog><section id="pick5" aria-label="Choose study location" hidden></section><div id="app"><div class=loading8><img width=64 height=64 src="firelens.svg" alt=""><br><b>FireLens AI</b><p>Loading study sites and models…</p><i></i></div></div><footer>FireLens AI &nbsp; / &nbsp; SRM Institute of Science and Technology &nbsp; · &nbsp; Modified Copernicus Sentinel data 2017–2026 · NASA FIRMS &nbsp; / &nbsp; Research use only<br>Region boundaries from Natural Earth · Nearby places from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Straight-line distances use the closest listed town or settlement in the country.</footer></main>
+<script>applyTheme10(document.body.classList.contains('night'))</script><script src="context.js"></script><script src="sites.js"></script><script src="leaflet.js"></script><script src="land.js"></script><script src="geotiff.js"></script><script src="time.js"></script><script src="soil.js"></script><script src="unet.js"></script><script src="india.js"></script><script src="advanced.js"></script><script src="charts.js"></script><script src="indices.js"></script><script src="registry.js"></script><script src="weather.js"></script><script src="recovery.js"></script><script src="paired.js"></script><script src="fusion.js"></script><script src="ridge.js"></script><script src="boost.js"></script><script src="cross.js"></script><script src="studio.js"></script><script src="places.js"></script><script src="easy.js"></script><script src="location.js?v=217"></script><script src="orbit.js"></script><script src="earthAssets.js"></script><script src="atlas17_0.js"></script><script src="atlas17_1.js"></script><script src="atlas17_2.js"></script><script src="atlas17_3.js"></script><script src="geography17.js"></script><script src="earthMap.js?v=216"></script><script src="shell.js"></script><script src="extension9.js"></script><script src="review9.js"></script><script src="pilot11.js"></script><script src="audit11.js"></script><script src="checks12.js"></script><script src="explain12.js"></script><script src="home16.js"></script><script src="regrowth.js"></script><script src="guide13.js"></script><script src="lab11.js"></script><script>function visualReport38(){
+ const root=el('app'),rows38=s.rows.filter(r=>[7,8,9].every(j=>Number.isFinite(r[j])))
+ const detail=document.createElement('details')
+ detail.id='details38'
+ detail.innerHTML='<summary>View data tables, site conditions and research notes</summary>'
+ while(root.firstChild)detail.append(root.firstChild)
+ root.append(detail)
+ if(!rows38.length){detail.open=true;return}
+ const avg=j=>mean(rows38.map(r=>r[j])),values=[1,2,7,8,9].map(avg),fc=[null,null,...[0,1,2].map(j=>mean(rows38.map(r=>predict(r,j,4))))]
+ const labels=['Before','After','Year 1','Year 2','Year 3']
+ const lo=Math.min(0,...values,...fc.slice(2)),hi=Math.max(.8,...values,...fc.slice(2)),x=i=>49+106*i,y=v=>207-180*(v-lo)/(hi-lo)
+ const points=(a,color)=>a.map((v,i)=>v==null?'':'<circle class="point38" tabindex="0" role="img" aria-label="'+labels[i]+(a===values?' measured ':' forecast ')+F(v)+'" data-pos="'+i+'" cx="'+x(i)+'" cy="'+y(v)+'" r="6" fill="'+color+'" stroke="var(--paper)" stroke-width="2"/>').join('')
+ const coords=a=>a.map((v,i)=>v==null?'':x(i)+','+y(v)).join(' ').trim()
+ const plot='<svg viewBox="0 0 510 250" aria-label="Measured and forecast vegetation greenness over time"><defs><linearGradient id="shade38" x2="0" y2="1"><stop stop-color="var(--a)" stop-opacity=".25"/><stop offset="1" stop-color="var(--a)" stop-opacity=".01"/></linearGradient></defs>'+
+ labels.map((l,i)=>'<path d="M49 '+(27+45*i)+'H473" stroke="var(--grid)"/><text x="37" y="'+(32+45*i)+'" text-anchor="end">'+F(hi-i*(hi-lo)/4,2)+'</text><text x="'+x(i)+'" y="235" text-anchor="middle">'+l+'</text>').join('')+
+ '<polygon fill="url(#shade38)" points="49,207 '+coords(values)+' 473,207"/><polyline fill="none" points="'+coords(values)+'" class="stroke38" pathLength="1" stroke="var(--a)" stroke-width="4" stroke-linejoin="round"/><polyline points="'+coords(fc)+'" fill="none" stroke="var(--b)" stroke-width="3" stroke-dasharray="7 6"/>'+points(values,'var(--a)')+points(fc,'var(--b)')+'</svg>'
+ const rising=values[4]>values[1],back=values[4]>=values[0],headline=back?'By year three, greenness was at or above its earlier level.':rising?'Greenness increased after the fire but remained below its earlier level.':'Year-three greenness was no higher than just after the fire.'
+ const flagged=exposed15(s).filter(r=>[7,8,9].every(j=>Number.isFinite(r[j])))
+ const groups=[0,0,0]
+ for(const r of flagged){const q=(r[9]-r[2])/(r[1]-r[2]);groups[q<.6?0:q<1?1:2]++}
+ const bars=groups.map((v,i)=>{const pct=100*v/flagged.length;return '<div class="row38"><b>'+Math.round(pct)+'%</b>'+['Less than 60% back','60% to under 100%','At or above the earlier level'][i]+'<div class="bar38"><i style="width:'+pct+'%;'+(i===0?'background:var(--b)':i===1?'background:#719bda':'')+'"></i></div></div>'}).join('')
+ const panel=document.createElement('div');panel.id='visual38'
+ panel.innerHTML=`<div class="head38"><div><div class="tag38">Recovery report · Sentinel-2</div><h1>${title(s)}</h1></div><div class="actions38"><button onclick="Lens.open(4)">Save PDF ↓</button><button onclick="share9(this)">Copy link</button><button onclick="go(sites.indexOf(s))">Explore site →</button></div></div>
+ <div class="cards38"><section class="tile38"><h2>How green is the land?</h2><p>${headline}</p><div class="keys38"><span>Satellite readings</span><span>AI forecast</span></div><div class="chart38">${plot}</div><output id="value38" aria-live="polite"></output><p>Higher means greener. The chart follows the same ${rows38.length} squares across all dates.</p></section>
+ <section class="tile38"><div class="tag38">Year three</div><h2>How much came back?</h2>${flagged.length?'<p>Share of '+flagged.length+' squares with signs of exposed soil, grouped by how much lost greenness returned.</p>'+bars+'<p>Greener land can still have different plants or damaged soil.</p>':'<p>No squares met the exposed-ground criteria with three complete years of readings. There is no percentage to report.</p>'}<div class="actions38"><button onclick="navigate(16)">View recovery map →</button></div></section></div>
+ <section class="tile38 photo38"><h2>Satellite comparison</h2><p>Look for changes in the same part of each image.</p><div class="photos38"></div></section>`
+ const dest=panel.querySelector('.photos38')
+ for(const [i,key] of ['0RGB','1RGB','change'].entries()){
+  const img=detail.querySelector('[data-evidence="'+key+'"]')
+  if(!img)continue
+  const fig=document.createElement('figure'),cap=document.createElement('figcaption')
+  cap.textContent=i===2?'Burn signal change':labels[i]+' · '+s.obs[i][0]
+  img.alt=cap.textContent;fig.append(img,cap);dest.append(fig)
+ }
+ detail.querySelector('article:has(.pair3) .pair3')?.remove()
+ root.prepend(panel)
+ const show=i=>{panel.querySelector('output').textContent=labels[i]+'   ·   Measured '+F(values[i])+(fc[i]==null?'':'   /   Forecast '+F(fc[i]))}
+ show(4)
+ for(const dot of panel.querySelectorAll('[data-pos]'))for(const evt of ['focus','pointerenter','click'])dot.addEventListener(evt,()=>show(+dot.dataset.pos))
+}
+</script>
+<style id="lensStyle">
+#lens,#lensPrint,.lensBar{--ink:#142e3b;--muted:#46636c;--leaf:#007864;--sun:#b95421;--edge:#c8dcdb;--paper:white;--base:#eff6f5;font:15px/1.5 system-ui;color:var(--ink)}
+.night #lens,.night .lensBar{--ink:#edf9ff;--muted:#b1c6d0;--leaf:#66eac8;--sun:#ffab6a;--edge:#2f4956;--paper:#102634;--base:#091922}
+#lens{width:min(1010px,96vw);max-width:96vw;max-height:92dvh;padding:0;border:1px solid var(--edge);border-radius:22px;background:var(--base);margin:auto;overscroll-behavior:contain;box-shadow:0 24px 90px #00152a55}
+#lens::backdrop{background:#03121ad1;backdrop-filter:blur(6px)}
+.lensBody{padding:clamp(12px,3vw,28px);overflow-wrap:anywhere}
+#lens :is(h2,h3,p,small,summary),#lensPrint :is(h2,h3,p,small){color:inherit;margin:6px 0 12px;line-height:1.4}
+#lens h2,#lensPrint h2{font-size:24px;letter-spacing:-.6px}
+#lens h3,#lensPrint h3{font-size:17px}
+#lens p,#lensPrint p{color:var(--muted)}
+#lens small,#lensPrint small{font-size:12px;color:var(--leaf);font-weight:700}
+#lens a,#lensPrint a{color:var(--leaf)}
+.lensTop,.lensNav,.lensBar,#lensAsk,.scoreBox,.lensSoil{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.lensTop,.lensBar{justify-content:space-between}
+.lensBar{justify-content:flex-start;background:var(--paper);border:1px solid var(--edge);padding:10px 14px;border-radius:16px}
+.lensBar strong{margin-right:auto}
+#lens :is(select,button,input),.lensBar button{font:600 14px system-ui;background:var(--paper);color:var(--ink);max-width:100%;padding:10px 13px;border:1px solid var(--edge);border-radius:12px;height:auto;cursor:pointer}
+#lens button:hover,.lensBar button:hover{border-color:var(--leaf)}
+#lens button.mint,.lensBar button.mint{background:var(--leaf);color:var(--paper)}
+#lens .controls select:first-child,#lensAsk input{flex:1;min-width:min(225px,100%)}
+.lensGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lensCard{padding:18px;border-radius:17px;background:var(--paper);border:1px solid var(--edge)}
+.lensCard svg{display:block;max-width:100%;height:auto}
+.scoreBox,.lensSoil{flex-wrap:nowrap;gap:16px}
+.scoreBox svg{width:30%;flex-shrink:0}
+.lensSoil svg{width:42%;flex-shrink:0}
+.trendLens{width:100%;font:12px system-ui;fill:currentColor}
+#lens .lensCheck{display:flex;align-items:flex-start;gap:10px;color:inherit;font:inherit;border-top:1px solid var(--edge);padding:10px 0}
+#lens .lensCheck input{flex:none;width:17px;height:17px;accent-color:var(--leaf)}
+.lensRow{display:grid;grid-template-columns:40% 1fr 53px;font-size:13px;align-items:center;gap:6px;margin:9px 0}
+.lensRow div{height:13px;position:relative;background:linear-gradient(90deg,transparent 49%,var(--edge) 49% 51%,transparent 51%)}
+.lensRow i{display:block;position:absolute;height:100%;background:var(--leaf);border-radius:4px}
+#lens .siteLink{width:100%;text-align:left;margin:4px 0}
+#lensPhotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+#lensPhotos figure{margin:0;font-size:12px}
+#lensPhotos img{width:100%;aspect-ratio:1;display:block;border-radius:10px;margin-bottom:6px}
+.sheet{padding:12px 0;border-top:2px solid var(--leaf)}
+.sheet .lensCard,.sheet li{margin-bottom:10px}
+@media(max-width:740px){#lens .lensGrid{grid-template-columns:100%}#lens .lensCard{padding:12px}#lens .lensSoil{flex-direction:column}#lens .lensSoil svg{width:70%}.lensBar strong{display:none}#lens button,.lensBar button{font-size:13px;padding:9px}}
+#lensPrint{margin:0;font:13px/1.4 system-ui;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#lensPrint .lensCard{padding:12px}
+#lensPrint .sheet+.sheet{break-before:page}
+#lensPrint .lensRow{font-size:11px}
+#lensPrint .lensSoil{font-size:12px}
+#lensPrint .lensGrid{gap:10px}
+#lensPrint .sheet{padding-top:12px}
+@media print{.lensBar{display:none}}
+</style>
+<script src="qr.js"></script><script src="evidence.js"></script><script src="field.js"></script><script src="planner.js"></script><script src="app.js"></script><link rel="stylesheet" href="atlas.css"><script src="satellite.js"></script><script src="atlas.js"></script></html>

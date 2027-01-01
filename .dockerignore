@@ -1,0 +1,11 @@
+*
+!public/
+!public/**
+!Dockerfile
+!package*.json
+!server.js
+!api/
+!api/**
+!backend/
+!backend/**
+backend/__pycache__/

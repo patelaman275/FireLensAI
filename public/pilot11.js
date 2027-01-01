@@ -1,0 +1,1 @@
+const pilot11={"n": 110, "blocks": 12, "scores": {"Optical": 0.03221, "Radar": 0.09052, "Combined": 0.03261}};

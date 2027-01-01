@@ -1,0 +1,43 @@
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.getenv('CHROME_BIN'),args=['--no-sandbox'])
+ t=b.new_page(viewport=dict(width=1320,height=850))
+ errors=[];t.on('pageerror',lambda e:errors.append(str(e)))
+ t.goto(Path('START.html').resolve().as_uri())
+ t.set_default_timeout(7000)
+ t.wait_for_selector('#space7',timeout=25000)
+ t.wait_for_timeout(1650)
+ t.screenshot(path='/tmp/gl8.png')
+ t.select_option('#country7','Australia')
+ t.select_option('.strip8 select:first-of-type',label='Recovery timeline')
+ t.locator('.strip8 input').evaluate("(e)=>{e.value=e.max;e.dispatchEvent(new Event('input'))}")
+ print(t.inner_text('.strip8 output'))
+ t.select_option('#country7','India')
+ t.wait_for_timeout(1500)
+ t.screenshot(path='/tmp/in8.png')
+ t.click('#info7>button');t.wait_for_selector('#app article')
+ t.evaluate('navigate(14)');t.wait_for_selector('#left3')
+ t.wait_for_timeout(700);t.screenshot(path='/tmp/home8.png')
+ t.click('text=Compare sites');t.wait_for_selector('#shot81');t.keyboard.press('Escape')
+ t.keyboard.press('Control+k');t.fill('#query8','terrain');t.keyboard.press('Enter')
+ t.select_option('#layer3',label='Satellite image')
+ t.wait_for_timeout(600);t.screenshot(path='/tmp/top8.png')
+ t.evaluate('present8()');t.click('text=Next →');t.keyboard.press('Escape')
+ t.evaluate('navigate(12)')
+ for j,name in enumerate(['pre_fire','post_fire']):t.locator('#pair input').nth(j).set_input_files('science/event_027/'+name+'.tif')
+ t.click('#calc');t.wait_for_selector('#pairCSV')
+ print(t.inner_text('#diagnostic'));assert '741' in t.inner_text('#diagnostic')
+ t.evaluate('navigate(14)')
+ with t.expect_download() as down:t.click('text=Save chart')
+ print(down.value.suggested_filename)
+ t.click('text=Help');t.check('#lite8');t.keyboard.press('Escape')
+ t.set_viewport_size(dict(width=390,height=910))
+ for i in range(23):
+  t.evaluate(f'navigate({i})')
+  if t.evaluate('document.documentElement.scrollWidth')>390:print('overflow',i)
+  if i==8:
+   t.select_option('#country7','Australia');t.wait_for_timeout(1400)
+   t.screenshot(path='/tmp/mo8.png',full_page=True)
+ print(errors);assert not errors

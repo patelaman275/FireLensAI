@@ -1,5 +1,5 @@
 import gzip,json,struct,pathlib,math
-models,_=json.loads(gzip.decompress(pathlib.Path(__file__).with_name('firelens.json.gz').read_bytes()))
+models,_=json.loads(gzip.decompress((pathlib.Path(__file__).resolve().parent/'hub'/'model'/'firelens.json.gz').read_bytes()))
 def predict(values):
     if len(values)!=6 or any(not -1<=v<=1 for v in values):
         raise ValueError('Provide six finite indices between -1 and 1')

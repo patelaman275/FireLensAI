@@ -1,0 +1,13 @@
+FireLens AI | Google 3D local review
+Windows with Python 3.10 or later installed: extract the whole ZIP and double-click GOOGLE_3D.bat.
+Other systems: run python3 demo3d/run.py from the FireLensAI folder.
+Open http://127.0.0.1:3000/ if the browser does not open. Keep the terminal open.
+Select a country and location, then choose Google 3D. The original tab stays open.
+Get your personal Maps Demo Key at https://console.cloud.google.com/google/maps-hosted/tos
+Review Google's terms before accepting. Use only a Demo Key. Do not enable billing.
+Paste the key in the local preview. The browser contacts Google for maps and sends the selected coordinates.
+The key is kept in tab session storage. Use Clear key when finished. Do not share it or commit it.
+Coverage and quotas vary. The app does not verify the type of key you paste.
+Use the dated satellite images in the original tab for research. Google imagery is for orientation.
+Use Ctrl+C to stop the local server. START.html still works separately without Google.
+This preview is for local testing only. Production hosting and login are unchanged.
