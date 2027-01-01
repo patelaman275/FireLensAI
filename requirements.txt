@@ -1,6 +1,6 @@
 numpy==2.3.5
 rasterio==1.5.2
-scikit-learn==1.8.0
+scikit-learn==1.10.0
 tifffile==2026.12.12
 requests==2.34.2
 pyarrow==25.0.1
