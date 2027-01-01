@@ -4,7 +4,7 @@ scikit-learn==1.8.0
 tifffile==2026.12.12
 requests==2.34.2
 pyarrow==25.0.1
-fastapi==0.141.1
+fastapi==0.170.3
 uvicorn==0.52.1
 python-multipart==0.0.32
 pytest==9.2.0
