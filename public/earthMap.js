@@ -42,6 +42,7 @@ async function mountEarth(){
  const updateTools=explorerTools7(root,points,select)
  function select(p,z=3){
   updateTools(p)
+  root.closeRecent?.()
   root.querySelector('.fieldPanel')?.remove()
   route16(p)
   clearInterval(playTimer);playTimer=null;tip.hidden=true;hovering=null
@@ -87,7 +88,7 @@ async function mountEarth(){
  }
  country.onchange=()=>select(points.find(p=>p.nation===country.value))
  menu.onchange=()=>select(menu.value===''?null:points[+menu.value])
- Field.search(root,points,select,items=>{recent42=items;dirty=true},fly)
+ const stopControls=Field.search(root,points,select,items=>{recent42=items;dirty=true},fly)
  select(points[earthTarget]||null);earthTarget=null
  root.openSatellite=()=>Satellite.start({root,points,selected,lat,lon,zoom,select,paused})
  function scale(k){
@@ -134,7 +135,7 @@ async function mountEarth(){
  c.onlostpointercapture=e=>drags.delete(e.pointerId)
  const observer=new ResizeObserver(()=>dirty=true),visible=new IntersectionObserver(([v])=>active=v.isIntersecting)
  observer.observe(root);visible.observe(root)
- mapInstance={remove(){root.stopSatellite?.();cancelAnimationFrame(frame);observer.disconnect();visible.disconnect()}}
+ mapInstance={remove(){stopControls();root.stopSatellite?.();cancelAnimationFrame(frame);observer.disconnect();visible.disconnect()}}
  // Decode in a separate canvas so that the same texture works from a local file.
  async function pixels(src){
   const im=new Image();im.src=src;await im.decode()

@@ -65,7 +65,7 @@ The hosted atlas loads its study data and prediction model into the browser. Sig
 
 ```mermaid
 flowchart TB
-    User["Researcher or visitor"] --> UI["Browser · Atlas, 3D satellite and Copilot"]
+    User["Researcher or visitor"] --> UI["Browser · React controls, atlas and Copilot"]
     subgraph Hosting["Vercel"]
         Web["Middleware and public assets"]
         Auth["/api/account"]
@@ -153,6 +153,14 @@ erDiagram
 | [soil.csv](public/data/soil.csv) | 40 | Site-level soil, weather and elevation data |
 
 To inspect one site, filter `events.event_id` to `event_001`. Match that value to `core.event_id`, `soil.event_id`, `patches.site` and `years.site`. Aggregate patches and scenes separately before combining site summaries. Joining them directly by site would repeat every patch for every scene.
+
+## React frontend
+
+[AtlasControls.jsx](src/AtlasControls.jsx) uses React 19 for place search, the recent-fire layer button and the NASA feed panel. The globe renderer handles drawing and camera movement. React passes site selections and filtered markers to it through callbacks. Closing the panel cancels any pending feed request.
+
+Run `npm ci` once. After editing the JSX, run `npm run build:react` and reload the page. Commit the updated `public/atlas-controls.js` alongside the source so the hosted app and offline demo both work without a CDN. Run `python offline.py` after changes to the page template.
+
+With Playwright and Chromium installed, set `CHROME_BIN` and run `python tests/react_controls.py`. The test starts a local server on port 18248 and uses fixed feed examples so the checks work independently of current incidents.
 
 ## Repository guide
 

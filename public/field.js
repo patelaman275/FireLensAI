@@ -154,22 +154,14 @@ function research(){
  $('extra42').onclick=()=>download(['id,dates,start,end,before,early,year3,year5',...Object.entries(e.added).map(([id,[n,a,b,v]])=>[id,n,a,b,v[-1],v[0],v[3],v[5]].join(','))].join('\n'),'additional-modis.csv','text/csv')
 }
 function search(root,points,select,publish,fly){
- const host=root.querySelector('.search7')
- $('country7').insertAdjacentHTML('beforebegin','<input id=lookup42 type=search placeholder="Search places or fires" aria-label="Search country, region, town or fire" autocomplete=off><div id=matches42></div>')
- const q=$('lookup42'),list=$('matches42'),norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
- const index=points.map(p=>norm([p.name,p.nation,keyOf(p.id),...(places4[keyOf(p.id)]||[]).slice(0,2),p.id>=48?registry[p.id-48][1]:''].join(' ')))
- q.oninput=()=>{
-  const v=norm(q.value.trim());list.replaceChildren();if(!v)return
-  for(const p of points.filter(p=>v.split(/\s+/).every(term=>index[p.id].includes(term))).slice(0,10)){
-   const b=document.createElement('button');b.textContent=loc(p.id);b.onclick=()=>{q.value='';list.replaceChildren();select(p);host.scrollTop=0};list.append(b)
-  }
-  if(!list.children.length)list.textContent='No study site found'
- }
- q.onkeydown=e=>{if(e.key==='Enter')list.querySelector('button')?.click();if(e.key==='Escape'){q.value='';q.oninput()}}
- const b=document.createElement('button');b.textContent='Recent Fires';b.id='recent42';host.append(b)
- b.onclick=()=>recent(root,publish,fly)
+ const places=points.map(p=>({
+  point:p,label:loc(p.id),
+  index:[p.name,p.nation,keyOf(p.id),...(places4[keyOf(p.id)]||[]).slice(0,2),p.id>=48?registry[p.id-48][1]:''].join(' ')
+ }))
+ return AtlasControls.mount(root,places,select,publish,fly,recentWildfires)
 }
 function floating(root,title){
+ root.closeRecent?.()
  root.querySelector('.fieldPanel')?.remove()
  const x=document.createElement('aside');x.className='fieldPanel';x.innerHTML=`<button style="float:right" aria-label="Close panel">×</button><h3>${esc(title)}</h3>`
  x.firstChild.onclick=()=>x.remove();root.append(x);return x
@@ -188,54 +180,6 @@ function recentWildfires(events,hours,now=Date.now()){
   }
  }
  return [...points.values()].sort((a,b)=>b.time-a.time)
-}
-const feedCache=new Map()
-let feedChoice='events',feedHours='24'
-function recent(root,publish,fly){
- const x=floating(root,'Recent Fires')
- x.insertAdjacentHTML('beforeend',`<label>Show<select id=feed42><option value=events>Recent Wildfires</option><option value=firms>Recent Fires</option></select></label><select id=period42 aria-label="Observation period"><option value=24>Last 24 hours</option><option value=48>Last 48 hours</option><option value=168>Last 7 days</option></select><button id=reload42>Refresh</button><button id=off42>Hide layer</button><p id=source42></p><div role=status id=note42></div><div id=list42></div>`)
- const feed=$('feed42'),period=$('period42'),note=$('note42'),list=$('list42'),refresh=$('reload42'),trigger=$('recent42')
- feed.value=feedChoice;period.value=feedHours
- let request=0
- $('off42').onclick=()=>{request++;trigger.textContent='Recent Fires';publish([]);x.remove()}
- function show(){
-  if(!x.isConnected)return
-  const data=feedCache.get(feed.value),hours=Number(period.value),now=Date.now()
-  list.replaceChildren()
-  if(!data){publish([]);trigger.textContent='Recent Fires';note.textContent='';return}
-  const pts=feed.value==='events'?recentWildfires(data.events,hours,now):data.points
-   .filter(([y,x,t])=>Number.isFinite(y)&&Number.isFinite(x)&&t<=now&&t>=now-hours*3600000)
-   .map(([y,x,time,confidence])=>({y,x,time,firms:true,name:y.toFixed(2)+', '+x.toFixed(2)+' · '+confidence+' confidence · '+new Date(time).toISOString().slice(0,16).replace('T',' ')+' UTC'}))
-  publish(pts)
-  trigger.textContent='▲ '+feed.selectedOptions[0].textContent+' · '+hours+'h'
-  note.textContent=(pts.length?pts.length+' markers'+(pts.length>50?' · newest 50 listed':''):'No matches in this period')+' · Updated '+new Date(data.asOf).toLocaleString()
-  for(const p of pts.slice(0,50)){
-   const b=document.createElement('button');b.textContent=p.name;b.onclick=()=>fly(p.y,p.x,7);list.append(b)
-  }
- }
- async function load(force=false){
-  const id=++request,key=feed.value,wild=key==='events'
-  feedChoice=key
-  $('source42').textContent=wild?'▲ NASA EONET · Open wildfires by latest reported location. Coverage may be incomplete.':'▲ NASA FIRMS · Satellite heat detections, including possible non-wildfire sources. One point per 1° cell per time band.'
-  show()
-  refresh.disabled=false
-  if(!force&&feedCache.has(key)&&Date.now()-feedCache.get(key).asOf<300000)return
-  refresh.disabled=true;note.textContent='Reading NASA '+(wild?'EONET':'FIRMS')+'…'
-  try{
-   if(location.protocol==='file:')throw Error()
-   const result=await read('/api/'+key),data=await result.json()
-   if(!x.isConnected||id!==request)return
-   if(wild?!Array.isArray(data.events):!Array.isArray(data.points)||!Number.isFinite(data.asOf))throw Error()
-   feedCache.set(key,wild?{events:data.events,asOf:Date.now()}:data)
-   show()
-  }catch{
-   if(x.isConnected&&id===request){show();note.textContent+=(note.textContent?' · ':'')+'Refresh unavailable. Use the signed-in online app or retry later.'}
-  }finally{if(id===request)refresh.disabled=false}
- }
- feed.onchange=()=>load()
- period.onchange=()=>{feedHours=period.value;if(feedCache.has(feed.value))show()}
- refresh.onclick=()=>load(true)
- load()
 }
 function card(root,info,p){
  info.scrollTop=0;const b=document.createElement('button');b.className='quick42';b.textContent='Quick analysis'
