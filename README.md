@@ -59,6 +59,101 @@ Open [the local app](http://127.0.0.1:8080/). Stop the server with Ctrl+C. After
 
 Local Node and Python servers omit production authentication middleware. Bind them to localhost and keep them private.
 
+## System architecture
+
+The hosted atlas loads its study data and prediction model into the browser. Sign-in and recent fire feeds use separate Vercel routes. The offline build packages the study data locally.
+
+```mermaid
+flowchart TB
+    User["Researcher or visitor"] --> UI["Browser · Atlas, 3D satellite and Copilot"]
+    subgraph Hosting["Vercel"]
+        Web["Middleware and public assets"]
+        Auth["/api/account"]
+        Fires["/api/firms"]
+        Events["/api/events"]
+    end
+    Web -->|App, imagery and model| UI
+    UI <-->|Session| Auth
+    UI -->|Recent Fires| Fires
+    UI -->|Recent Wildfires| Events
+    Auth --> Login["Google, GitHub and Turnstile"]
+    Fires --> FIRMS["NASA FIRMS · Heat detections"]
+    Events --> EONET["NASA EONET · Open wildfires"]
+    UI --> Tiles["External imagery and terrain tiles"]
+    UI --> Local["Browser storage · Saved work"]
+    Offline["START.html and offline data"] -->|Local demo| UI
+    classDef client fill:#103044,stroke:#4CC9F0,color:#EAF2F8
+    classDef feed fill:#402519,stroke:#FF7A3D,color:#FFF2E9
+    classDef source fill:#0E352F,stroke:#4FF0B7,color:#EAF2F8
+    class UI,User client
+    class Fires,Events,FIRMS,EONET feed
+    class Web,Offline,Local source
+```
+
+**Research tools run separately.** [Training](hub/train.py) reads the patch dataset and writes models to `hub/output/`. The browser uses the packaged model in `public/media/`. The optional [FastAPI service](backend/main.py) processes uploaded rasters locally.
+
+## Entity relationship diagram
+
+The diagram shows the core research CSV files. Each event identifies one study site. **PK** marks the fields that together identify a row, and **FK** marks the field used to join it to an event. These are logical keys verified against the bundled data.
+
+```mermaid
+erDiagram
+    EVENTS ||--|{ CORE : "has scenes"
+    EVENTS ||--|{ PATCHES : "contains patches"
+    EVENTS ||--|{ YEARS : "has dated observations"
+    EVENTS ||--|| SOIL : "has environmental data"
+
+    EVENTS {
+        string event_id PK
+        string country
+        string split
+        float latitude
+        float longitude
+        date start_anchor
+        date end_anchor
+    }
+    CORE {
+        string event_id PK, FK
+        string stage PK
+        string sensor
+        date date
+        float valid_pct
+    }
+    PATCHES {
+        string site PK, FK
+        int grid PK
+        float pre_ndvi
+        float post_ndvi
+        float y1
+        float y2
+        float y3
+    }
+    YEARS {
+        string site PK, FK
+        int year PK
+        date date
+        float valid_fraction
+    }
+    SOIL {
+        string event_id PK, FK
+        float root30
+        float top30
+        float rain
+        float temp
+        float dem
+    }
+```
+
+| File | Rows | What one row represents |
+| --- | ---: | --- |
+| [events.csv](public/data/events.csv) | 40 | A study site with location, date anchors and dataset split |
+| [core.csv](public/data/core.csv) | 200 | One of five image stages per site, from pre-fire to year three |
+| [patches.csv](hub/dataset/patches.csv) | 9,178 | A usable grid square with spectral indices and three annual targets |
+| [years.csv](public/data/years.csv) | 180 | A dated observation for a site and relative year |
+| [soil.csv](public/data/soil.csv) | 40 | Site-level soil, weather and elevation data |
+
+To inspect one site, filter `events.event_id` to `event_001`. Match that value to `core.event_id`, `soil.event_id`, `patches.site` and `years.site`. Aggregate patches and scenes separately before combining site summaries. Joining them directly by site would repeat every patch for every scene.
+
 ## Repository guide
 
 | Path | Purpose |
